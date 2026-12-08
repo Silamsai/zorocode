@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self'">
+  <title>Zoro Code</title>
+  <link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="dark" data-base="dark">
+  <!-- Icons are the codicon font that comes with Monaco. -->
+  <header id="titlebar">
+    <svg id="logo" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.500h10L3 12.500h10"/></svg>
+    <nav id="menubar" aria-label="Menu"></nav>
+    <button id="command-center" data-command="quickOpen.show" title="Go to File">
+      <i class="codicon codicon-search"></i><span id="command-center-label">Zoro Code</span>
+    </button>
+    <div class="actions">
+      <button data-command="view.toggleSidebar" title="Toggle Sidebar" aria-label="Toggle Sidebar"><i class="codicon codicon-layout-sidebar-left"></i></button>
+      <button data-command="view.togglePanel" title="Toggle Panel" aria-label="Toggle Panel"><i class="codicon codicon-layout-panel"></i></button>
+      <button data-command="zoro.toggle" title="Toggle Zoro Chat" aria-label="Toggle Zoro Chat"><i class="codicon codicon-layout-sidebar-right"></i></button>
+    </div>
+  </header>
+
+  <div id="workbench">
+    <nav id="activitybar" aria-label="Views">
+      <button data-command="view.explorer" data-view-button="explorer" aria-label="Explorer"><i class="codicon codicon-files"></i></button>
+      <button data-command="view.search" data-view-button="search" aria-label="Search"><i class="codicon codicon-search"></i></button>
+      <button data-command="view.scm" data-view-button="scm" aria-label="Source Control"><i class="codicon codicon-source-control"></i><span class="badge" id="scm-badge" hidden></span></button>
+      <button data-command="view.extensions" data-view-button="extensions" aria-label="Extensions"><i class="codicon codicon-extensions"></i></button>
+      <span class="spacer"></span>
+      <button data-command="zoro.toggle" id="zoro-button" aria-label="Zoro Chat"><i class="codicon codicon-sparkle"></i></button>
+      <button data-command="settings.open" aria-label="Settings"><i class="codicon codicon-settings-gear"></i></button>
+    </nav>
+
+    <aside id="sidebar">
+      <section class="view" data-view="explorer">
+        <header class="pane-header"><h2>Explorer</h2></header>
+        <div class="pane open" data-pane="files">
+          <div class="pane-title">
+            <button class="pane-toggle" aria-expanded="true"><i class="codicon codicon-chevron-right"></i><span id="folder-name">No Folder Opened</span></button>
+            <div class="actions" id="explorer-actions" hidden>
+              <button data-command="explorer.newFile" title="New File" aria-label="New File"><i class="codicon codicon-new-file"></i></button>
+              <button data-command="explorer.newFolder" title="New Folder" aria-label="New Folder"><i class="codicon codicon-new-folder"></i></button>
+              <button data-command="explorer.refresh" title="Refresh" aria-label="Refresh Explorer"><i class="codicon codicon-refresh"></i></button>
+              <button data-command="explorer.collapse" title="Collapse Folders" aria-label="Collapse Folders"><i class="codicon codicon-collapse-all"></i></button>
+            </div>
+          </div>
+          <div class="pane-body" id="tree-scroll">
+            <div id="no-folder" class="notice">
+              <p>Open a folder to see its files here.</p>
+              <button class="primary" data-command="file.openFolder">Open Folder</button>
+            </div>
+            <div id="tree" role="tree" tabindex="0" aria-label="Files" hidden></div>
+          </div>
+        </div>
+        <div class="pane open" data-pane="outline">
+          <div class="pane-title"><button class="pane-toggle" aria-expanded="true"><i class="codicon codicon-chevron-right"></i><span>Outline</span></button></div>
+          <div class="pane-body" id="outline"></div>
+        </div>
+        <div class="pane open" data-pane="timeline">
+          <div class="pane-title">
+            <button class="pane-toggle" aria-expanded="true"><i class="codicon codicon-chevron-right"></i><span>Timeline</span></button>
+            <span class="pane-note" id="timeline-file"></span>
+          </div>
+          <div class="pane-body" id="timeline"></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="search" hidden>
+        <header class="pane-header">
+          <h2>Search</h2>
+          <div class="actions"><button data-command="search.clear" title="Clear Results" aria-label="Clear Results"><i class="codicon codicon-clear-all"></i></button></div>
+        </header>
+        <div class="search-box">
+          <input id="search-input" type="text" placeholder="Search" spellcheck="false" aria-label="Search in files">
+          <button class="option" data-option="matchCase" title="Match Case" aria-label="Match Case" aria-pressed="false"><i class="codicon codicon-case-sensitive"></i></button>
+          <button class="option" data-option="wholeWord" title="Match Whole Word" aria-label="Match Whole Word" aria-pressed="false"><i class="codicon codicon-whole-word"></i></button>
+          <button class="option" data-option="isRegex" title="Use Regular Expression" aria-label="Use Regular Expression" aria-pressed="false"><i class="codicon codicon-regex"></i></button>
+        </div>
+        <p id="search-summary" class="summary" role="status"></p>
+        <div id="search-results" class="scroll"></div>
+      </section>
+
+      <section class="view" data-view="scm" hidden>
+        <header class="pane-header">
+          <h2>Source Control</h2>
+          <div class="actions" id="scm-actions" hidden>
+            <button data-command="git.pull" title="Pull" aria-label="Pull"><i class="codicon codicon-repo-pull"></i></button>
+            <button data-command="git.push" title="Push" aria-label="Push"><i class="codicon codicon-repo-push"></i></button>
+            <button data-command="git.refresh" title="Refresh" aria-label="Refresh Source Control"><i class="codicon codicon-refresh"></i></button>
+          </div>
+        </header>
+        <div id="scm-notice" class="notice" hidden></div>
+        <div id="scm-commit" hidden>
+          <textarea id="commit-message" rows="2" spellcheck="true" aria-label="Commit message"></textarea>
+          <button class="primary" data-command="git.commit"><i class="codicon codicon-check"></i> Commit</button>
+        </div>
+        <div id="scm-lists" class="scroll"></div>
+      </section>
+
+      <section class="view" data-view="extensions" hidden>
+        <header class="pane-header"><h2>Extensions</h2></header>
+        <div class="search-box"><input id="extension-input" type="text" placeholder="Search built-in extensions" spellcheck="false" aria-label="Search extensions"></div>
+        <div id="extension-list" class="scroll"></div>
+      </section>
+    </aside>
+    <div id="sidebar-sash" class="sash vertical"></div>
+
+    <main id="main">
+      <div id="tabbar">
+        <div id="tabs" role="tablist" aria-label="Open files"></div>
+        <button id="run-button" data-command="run.file" title="Run File (F5)" aria-label="Run File" hidden><i class="codicon codicon-play"></i></button>
+      </div>
+      <div id="breadcrumbs" hidden></div>
+      <div id="editor-area">
+        <div id="editor" hidden></div>
+        <div id="diff" hidden></div>
+        <div id="settings" hidden></div>
+        <div id="welcome">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.500h10L3 12.500h10"/></svg>
+          <h1>Zoro Code</h1>
+          <dl id="welcome-keys"></dl>
+          <div id="recent" hidden><h2>Recent</h2><div id="recent-list"></div></div>
+        </div>
+      </div>
+      <div id="panel-sash" class="sash horizontal" hidden></div>
+      <section id="panel" aria-label="Panel" hidden>
+        <header class="pane-header">
+          <div id="panel-views" role="tablist" aria-label="Panel views">
+            <button data-command="view.problems" data-panel-button="problems" role="tab">Problems <span class="count" id="problem-count" hidden></span></button>
+            <button data-command="view.terminal" data-panel-button="terminal" role="tab">Terminal</button>
+          </div>
+          <div id="terminal-tabs" role="tablist" aria-label="Terminals"></div>
+          <div class="actions">
+            <button data-command="terminal.new" title="New Terminal" aria-label="New Terminal"><i class="codicon codicon-add"></i></button>
+            <button data-command="view.togglePanel" title="Hide Panel" aria-label="Hide Panel"><i class="codicon codicon-close"></i></button>
+          </div>
+        </header>
+        <div id="problems" class="scroll" hidden></div>
+        <div id="terminals"></div>
+      </section>
+    </main>
+
+    <div id="chat-sash" class="sash vertical"></div>
+    <aside id="chat" aria-label="Zoro">
+      <header class="pane-header">
+        <i class="codicon codicon-sparkle"></i><h2>Zoro</h2>
+        <div class="actions">
+          <button data-command="zoro.new" title="New Chat" aria-label="New Chat"><i class="codicon codicon-add"></i></button>
+          <button data-command="zoro.toggle" title="Hide Chat" aria-label="Hide Chat"><i class="codicon codicon-close"></i></button>
+        </div>
+      </header>
+      <div id="chat-log" class="scroll"></div>
+      <form id="chat-form">
+        <div id="chat-context" hidden>
+          <i class="codicon codicon-file"></i><span id="chat-context-name"></span>
+          <button type="button" id="chat-context-toggle"></button>
+        </div>
+        <textarea id="chat-input" rows="3" placeholder="Ask Zoro about your code" aria-label="Message to Zoro"></textarea>
+        <div class="chat-controls">
+          <select id="chat-model" aria-label="Model"></select>
+          <button id="chat-send" type="submit" title="Send (Enter)" aria-label="Send"><i class="codicon codicon-arrow-up"></i></button>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <footer id="statusbar">
+    <button id="status-branch" data-command="git.switchBranch" title="Switch Branch" hidden></button>
+    <button id="status-problems" data-command="view.problems" title="Problems"></button>
+    <span id="status-path"></span>
+    <span id="status-words"></span>
+    <button id="status-position" data-command="editor.action.gotoLine" title="Go to Line"></button>
+    <span id="status-indent"></span>
+    <span id="status-eol"></span>
+    <span id="status-language"></span>
+    <button id="status-zoro" data-command="zoro.toggle" title="Zoro Chat"><i class="codicon codicon-sparkle"></i> Zoro</button>
+  </footer>
+
+  <div id="picker" hidden>
+    <div id="picker-box" role="dialog" aria-label="Quick pick">
+      <input id="picker-input" type="text" spellcheck="false" autocomplete="off">
+      <div id="picker-list" role="listbox"></div>
+    </div>
+  </div>
+  <div id="context-menu" role="menu" hidden></div>
+  <div id="toasts" role="status"></div>
+
+  <!-- xterm must load before Monaco's AMD loader, or it registers itself as an AMD module. -->
+  <script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
+  <script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+  <script src="../node_modules/monaco-editor/min/vs/loader.js"></script>
+  <!-- These share one global scope. app.js comes first and starts the app once all are loaded. -->
+  <script src="settings-schema.js"></script>
+  <script src="app.js"></script>
+  <script src="outline.js"></script>
+  <script src="git.js"></script>
+  <script src="search.js"></script>
+  <script src="settings.js"></script>
+  <script src="markdown.js"></script>
+  <script src="chat.js"></script>
+</body>
+</html>

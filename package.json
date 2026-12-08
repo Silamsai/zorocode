@@ -1,0 +1,77 @@
+{
+  "name": "zoro-code",
+  "productName": "Zoro Code",
+  "version": "0.1.0",
+  "description": "Zoro Code - a lightweight desktop code editor",
+  "author": "Zoro Code contributors",
+  "license": "MIT",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "postinstall": "node scripts/fix-pty-permissions.js",
+    "start": "electron .",
+    "test": "node test/smoke.js",
+    "pack": "electron-builder --dir",
+    "build": "electron-builder"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "monaco-editor": "^0.58.0",
+    "node-pty": "^1.1.0"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.65.2"
+  },
+  "build": {
+    "appId": "org.zorocode.editor",
+    "productName": "Zoro Code",
+    "copyright": "Copyright (c) 2026 Zoro Code contributors",
+    "npmRebuild": false,
+    "publish": null,
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**",
+      "renderer/**",
+      "LICENSE",
+      "!node_modules/monaco-editor/{dev,esm}/**",
+      "!node_modules/node-pty/{deps,src,third_party,scripts,typings}/**",
+      "!**/*.pdb",
+      "!node_modules/@anthropic-ai/sdk/src/**",
+      "!**/*.{map,mjs,d.ts,d.mts}"
+    ],
+    "asarUnpack": [
+      "node_modules/node-pty/**"
+    ],
+    "extraResources": [
+      { "from": "LICENSE", "to": "licenses/zoro-code.txt" },
+      { "from": "node_modules/monaco-editor/LICENSE", "to": "licenses/monaco-editor.txt" },
+      { "from": "node_modules/monaco-editor/ThirdPartyNotices.txt", "to": "licenses/monaco-editor-third-party.txt" },
+      { "from": "node_modules/@xterm/xterm/LICENSE", "to": "licenses/xterm.txt" },
+      { "from": "node_modules/@xterm/addon-fit/LICENSE", "to": "licenses/xterm-addon-fit.txt" },
+      { "from": "node_modules/node-pty/LICENSE", "to": "licenses/node-pty.txt" },
+      { "from": "node_modules/@anthropic-ai/sdk/LICENSE", "to": "licenses/anthropic-sdk.txt" },
+      { "from": "node_modules/dompurify/LICENSE", "to": "licenses/dompurify.txt" },
+      { "from": "node_modules/marked/LICENSE.md", "to": "licenses/marked.txt" }
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.developer-tools"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Development"
+    }
+  }
+}

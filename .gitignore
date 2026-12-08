@@ -1,0 +1,31 @@
+# Dependencies (restored with npm install)
+node_modules/
+
+# Build output (installers are too large for GitHub)
+dist/
+out/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+zoro-key.bin
+.claude/settings.local.json
+
+# Logs and temporary files
+*.log
+*.tmp
+.cache/
+coverage/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.cursor/
+.DS_Store
+Thumbs.db
+desktop.ini
