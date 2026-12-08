@@ -59,6 +59,16 @@ The result is written to `dist/`. Build on the system you are targeting:
 
 The installers are not code signed, so Windows SmartScreen and macOS Gatekeeper will warn about them. To sign them, see the [electron-builder documentation](https://www.electron.build/code-signing).
 
+## Website
+
+`client/` is the download website: plain HTML and CSS without a build step. Open `client/index.html` to see it.
+
+Its download button points to `Zoro-Code-Setup.exe` in the latest GitHub release. To publish a version:
+
+1. Run `npm run build:public`. This build leaves out the `personal` folder.
+2. Create a release on GitHub and attach `dist/public/Zoro-Code-Setup.exe`. Keep the file name.
+3. Upload the `client` folder to any static web host.
+
 ## Keyboard shortcuts
 
 On macOS use Cmd instead of Ctrl, except for switching tabs.
@@ -162,7 +172,7 @@ The page runs sandboxed with context isolation and no Node.js access. The main p
 
 To use your own picture as the app logo, icon and welcome picture, save it as `personal/picture.jpg` and run `npm run icon`. The crop positions at the top of `scripts/make-icon.js` may need adjusting. The app and `npm run build` then use it instead of the built-in logo.
 
-The `personal` folder is not in git. Only share builds that contain a picture if you have the rights to it; delete the folder and build again to get the built-in logo back.
+The `personal` folder is not in git. Only share builds that contain a picture if you have the rights to it. `npm run build:public` always uses the built-in logo.
 
 ## License
 

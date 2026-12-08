@@ -13,7 +13,8 @@
     "test": "node test/smoke.js",
     "icon": "electron scripts/make-icon.js",
     "pack": "node scripts/build.js --dir",
-    "build": "node scripts/build.js"
+    "build": "node scripts/build.js",
+    "build:public": "node scripts/build.js --public"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",

@@ -1,0 +1,51 @@
+/* The app's own look: dark body, green only in the bars and buttons. */
+:root { color-scheme: dark; --bg: #141414; --line: #2e2e2e; --ink: #ececec; --dim: #a8a8a8; --bar: #15573a; --green: #4fd67c; --gutter: max(5vw, 18px); }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 "Segoe UI", system-ui, -apple-system, Ubuntu, sans-serif; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: 34px; font-weight: 600; line-height: 1.15; margin-bottom: 28px; }
+h3 { font-size: 20px; font-weight: 600; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; background: var(--bar); color: #eef8f1; padding: 10px var(--gutter); }
+header.bar { position: sticky; top: 0; z-index: 1; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; }
+nav { display: flex; gap: 24px; }
+nav a { padding-block: 8px; text-decoration: none; }
+nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+footer.bar { padding-block: 28px; font-size: 15px; }
+footer p { max-width: 68ch; }
+
+.hero { display: flex; align-items: center; min-height: min(78vh, 720px); padding: 56px var(--gutter) 150px; background: linear-gradient(transparent 70%, var(--bg)), linear-gradient(90deg, #04100af5 36%, transparent 62%), url(images/voyage.svg) right bottom / cover #04100a; }
+.hero-text { max-width: 460px; }
+.hero h1 { font-size: clamp(52px, 7vw, 88px); font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+.hero p { margin: 20px 0 28px; font-size: 20px; }
+.hero .small { margin: 16px 0 0; font-size: 15px; color: #cfdcd3; }
+.button { display: inline-block; padding: 13px 24px; border-radius: 6px; background: var(--green); color: #06140c; font-weight: 600; text-decoration: none; }
+.button:hover { background: #74e598; }
+.button:active { background: #3fb873; }
+
+.shot { margin-top: -100px; padding-inline: var(--gutter); }
+.shot img { width: 100%; max-width: 1180px; margin-inline: auto; border: 1px solid var(--line); border-radius: 8px; }
+.wrap { max-width: calc(1180px + 2 * var(--gutter)); margin-inline: auto; padding: 88px var(--gutter) 0; }
+.wrap:last-child { padding-bottom: 96px; }
+.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 48px; margin: 0; }
+dt { font-size: 20px; font-weight: 600; }
+dd { margin: 6px 0 0; color: var(--dim); }
+.systems { list-style: none; margin: 0 0 48px; padding: 0; border-top: 1px solid var(--line); }
+.systems li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.systems p, .soon { color: var(--dim); }
+.steps { max-width: 68ch; margin: 12px 0 0; padding-left: 22px; }
+.steps li { margin-top: 8px; padding-left: 6px; }
+
+@media (max-width: 900px) { .features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .features { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  nav { gap: 18px; font-size: 15px; }
+  .wrap { padding-top: 64px; }
+  .hero { background: linear-gradient(transparent 70%, var(--bg)), linear-gradient(#04100a99, #04100a99), url(images/voyage.svg) 76% bottom / cover #04100a; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
