@@ -50,6 +50,10 @@ protocol.registerSchemesAsPrivileged([
 
 async function serveAsset(request) {
   const url = new URL(request.url);
+  if (url.host === 'app' && url.pathname === '/welcome-picture') {
+    const bytes = await fsp.readFile(inUserData('welcome-picture')).catch(() => null);
+    return bytes ? new Response(bytes, { headers: { 'cache-control': 'no-store' } }) : new Response('Not found', { status: 404 });
+  }
   const file = path.join(__dirname, decodeURIComponent(url.pathname));
   if (url.host !== 'app' || !ASSET_ROOTS.some((root) => isInside(root, file))) {
     return new Response('Not found', { status: 404 });
@@ -377,6 +381,28 @@ registerSearch({ handle, getRoot });
 registerChat({ handle, send, safeStorage, getKeyFile: () => inUserData('zoro-key.bin'), getSettings: () => settings });
 
 // ---------------------------------------------------------------------------
+// The user's own picture for the welcome screen. A copy is kept in the app data folder.
+// ---------------------------------------------------------------------------
+
+const MAX_PICTURE_BYTES = 20 * 1024 * 1024;
+
+handle('picture:exists', () => fs.existsSync(inUserData('welcome-picture')));
+/** Returns false if the user cancelled. */
+handle('picture:choose', async () => {
+  const { canceled, filePaths: [file] } = await dialog.showOpenDialog(win, {
+    title: 'Choose Welcome Picture',
+    properties: ['openFile'],
+    filters: [{ name: 'Pictures', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] }],
+  });
+  if (canceled || !file) return false;
+  if (!/\.(png|jpe?g|webp|gif)$/i.test(file)) throw new Error('Choose a PNG, JPEG, WebP or GIF picture');
+  if ((await fsp.stat(file)).size > MAX_PICTURE_BYTES) throw new Error('The picture is larger than 20 MB');
+  await fsp.copyFile(file, inUserData('welcome-picture'));
+  return true;
+});
+handle('picture:reset', () => fsp.rm(inUserData('welcome-picture'), { force: true }));
+
+// ---------------------------------------------------------------------------
 // Terminals
 // ---------------------------------------------------------------------------
 
@@ -385,7 +411,11 @@ const terminals = new Map(); // id (chosen by the renderer) -> pty
 function defaultShell() {
   if (isWindows) {
     const powershell = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
-    return { file: fs.existsSync(powershell) ? powershell : process.env.ComSpec || 'cmd.exe', args: [] };
+    // Both shells print their own banner unless told otherwise; show ours instead.
+    const banner = `${APP_NAME} Terminal`;
+    return fs.existsSync(powershell)
+      ? { file: powershell, args: ['-NoLogo', '-NoExit', '-Command', `Write-Host '${banner}' -ForegroundColor Green; Write-Host`] }
+      : { file: process.env.ComSpec || 'cmd.exe', args: ['/k', `echo ${banner}`] };
   }
   const file = process.env.SHELL || os.userInfo().shell || (isMac ? '/bin/zsh' : '/bin/bash');
   return { file, args: isMac ? ['-l'] : [] }; // macOS apps do not inherit the login environment
@@ -498,6 +528,8 @@ function showAbout() {
 
 function buildMenu() {
   const command = (label, id, accelerator) => ({ label, accelerator, click: () => send('command', id) });
+  // Keys that the editor handles itself are only shown in the menu.
+  const editorCommand = (label, id, keys) => ({ ...command(label, id, isMac ? undefined : keys), registerAccelerator: false });
   const about = { label: `About ${APP_NAME}`, click: showAbout };
   const separator = { type: 'separator' };
   const template = [
@@ -512,6 +544,7 @@ function buildMenu() {
       submenu: [
         command('Open File…', 'file.open', 'CmdOrCtrl+O'),
         command('Open Folder…', 'file.openFolder', 'CmdOrCtrl+Shift+O'),
+        command('Open Recent Folder…', 'file.openRecent'),
         separator,
         command('Save', 'file.save', 'CmdOrCtrl+S'),
         command('Save All', 'file.saveAll', 'CmdOrCtrl+Shift+S'),
@@ -524,10 +557,27 @@ function buildMenu() {
     },
     { role: 'editMenu' },
     {
+      label: '&Selection',
+      submenu: [
+        editorCommand('Select All in Editor', 'editor.action.selectAll', 'Ctrl+A'),
+        editorCommand('Expand Selection', 'editor.action.smartSelect.expand', 'Shift+Alt+Right'),
+        editorCommand('Shrink Selection', 'editor.action.smartSelect.shrink', 'Shift+Alt+Left'),
+        separator,
+        editorCommand('Copy Line Up', 'editor.action.copyLinesUpAction', 'Shift+Alt+Up'),
+        editorCommand('Copy Line Down', 'editor.action.copyLinesDownAction', 'Shift+Alt+Down'),
+        editorCommand('Move Line Up', 'editor.action.moveLinesUpAction', 'Alt+Up'),
+        editorCommand('Move Line Down', 'editor.action.moveLinesDownAction', 'Alt+Down'),
+        separator,
+        editorCommand('Add Cursor Above', 'editor.action.insertCursorAbove', 'Ctrl+Alt+Up'),
+        editorCommand('Add Cursor Below', 'editor.action.insertCursorBelow', 'Ctrl+Alt+Down'),
+        editorCommand('Add Next Occurrence', 'editor.action.addSelectionToNextFindMatch', 'Ctrl+D'),
+        editorCommand('Select All Occurrences', 'editor.action.selectHighlights'),
+      ],
+    },
+    {
       label: '&View',
       submenu: [
         command('Command Palette…', 'palette.show', 'CmdOrCtrl+Shift+P'),
-        command('Go to File…', 'quickOpen.show', 'CmdOrCtrl+P'),
         separator,
         command('Explorer', 'view.explorer', 'CmdOrCtrl+Shift+E'),
         command('Search', 'view.search', 'CmdOrCtrl+Shift+F'),
@@ -538,9 +588,21 @@ function buildMenu() {
         command('Problems', 'view.problems', 'CmdOrCtrl+Shift+M'),
         command('Toggle Sidebar', 'view.toggleSidebar', 'CmdOrCtrl+B'),
         command('Color Theme…', 'settings.pickTheme'),
+        command('Welcome Picture…', 'welcome.choosePicture'),
         separator,
         { role: 'togglefullscreen' },
         { role: 'toggleDevTools' },
+      ],
+    },
+    {
+      label: '&Go',
+      submenu: [
+        editorCommand('Back', 'go.back', 'Alt+Left'),
+        editorCommand('Forward', 'go.forward', 'Alt+Right'),
+        separator,
+        command('Go to File…', 'quickOpen.show', 'CmdOrCtrl+P'),
+        command('Go to Symbol in File…', 'outline.goToSymbol'),
+        editorCommand('Go to Line…', 'editor.action.gotoLine', 'Ctrl+G'),
       ],
     },
     { label: '&Run', submenu: [command('Run File', 'run.file', 'F5')] },
@@ -584,7 +646,7 @@ function createWindow() {
     title: APP_NAME,
     width: 1440,
     height: 900,
-    minWidth: 640,
+    minWidth: 860, // the menu bar and the buttons beside it need this
     minHeight: 400,
     show: false,
     // Packaged builds get their icon from electron-builder.

@@ -106,7 +106,7 @@ function renderAnswer({ text, node }) {
 
 function showChatIntro() {
   const suggestions = [['Explain this code', 'comment-discussion'], ['Find bugs in this code', 'bug'], ['Write tests for this code', 'beaker']];
-  $('chat-log').replaceChildren(el('div', { className: 'chat-intro' }, el('h3', { textContent: 'Hi, I\'m Zoro.' }),
+  $('chat-log').replaceChildren(el('div', { className: 'chat-intro' }, el('h3', { textContent: 'Hi, I\'m Zoro. What are we cutting through?' }),
     el('p', { textContent: 'Ask me about your code. I see the open file or your selection, as shown below. My answers can be wrong, so check them.' }),
     ...suggestions.map(([text, mark]) => {
       const button = el('button', {}, icon(mark), ` ${text}`);
@@ -142,7 +142,7 @@ async function ask(question) {
   $('chat-log').querySelector('.chat-intro')?.remove();
   const asked = addToLog(el('div', { className: 'chat-question', textContent: question }));
   if (contextName) asked.append(el('small', { textContent: contextName }));
-  const answer = { text: '', node: addToLog(el('div', { className: 'chat-answer' }, el('span', { className: 'chat-working', textContent: 'Thinking' }))) };
+  const answer = { text: '', node: addToLog(el('div', { className: 'chat-answer' }, el('span', { className: 'chat-working', textContent: 'Drawing swords' }))) };
   chatAnswer = answer;
   setAnswering(true);
 
@@ -177,6 +177,8 @@ async function newChat() {
   chatAnswer = null;
   setAnswering(false);
   showChatIntro();
+  setChatVisible(true);
+  $('chat-input').focus();
   await api.chat.reset();
 }
 

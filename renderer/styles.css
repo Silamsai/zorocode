@@ -2,16 +2,16 @@
 
 /* --bg is the editor, --bg-side everything around it. The editor and terminal themes are built from these too. */
 body[data-theme="dark"] {
-  --bg: #1f1f1f; --bg-side: #181818; --bg-float: #242424; --bg-input: #2b2b2b;
-  --fg: #cccccc; --fg-dim: #9a9a9a; --border: #2e2e2e;
-  --hover: #2a2a2a; --active: #37373d; --accent: #3fb984; --accent-fg: #06130d;
-  --danger: #f07178; --warning: #d7a94b; --added: #73c991; --modified: #e2c08d;
+  --bg: #0d1a12; --bg-side: #09130d; --bg-float: #14261b; --bg-input: #12231a;
+  --fg: #d3e0d6; --fg-dim: #8ca394; --border: #1d3326;
+  --hover: #15291d; --active: #1d3d29; --accent: #3fbf63; --accent-fg: #04140a;
+  --danger: #ef6f67; --warning: #e9bd4e; --added: #6fd68a; --modified: #e9c46a; --gold: #e9bd4e;
 }
 body[data-theme="light"] {
-  --bg: #ffffff; --bg-side: #f8f8f8; --bg-float: #ffffff; --bg-input: #ffffff;
-  --fg: #3b3b3b; --fg-dim: #636363; --border: #dedede;
-  --hover: #ececec; --active: #dde9e3; --accent: #14784d; --accent-fg: #ffffff;
-  --danger: #b3261e; --warning: #8a6100; --added: #14784d; --modified: #895503;
+  --bg: #fcfefc; --bg-side: #f3f8f3; --bg-float: #ffffff; --bg-input: #ffffff;
+  --fg: #26382c; --fg-dim: #566b5c; --border: #d3e0d5;
+  --hover: #e4eee5; --active: #cfe6d4; --accent: #17793a; --accent-fg: #ffffff;
+  --danger: #b3261e; --warning: #855800; --added: #17793a; --modified: #855800; --gold: #a87a12;
 }
 body[data-theme="forest"] {
   --bg: #10171a; --bg-side: #0c1214; --bg-float: #1a2529; --bg-input: #162024;
@@ -57,14 +57,14 @@ button.primary .codicon { vertical-align: -3px; }
   padding: 0 calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 6px) 0 calc(env(titlebar-area-x, 0px) + 12px);
   -webkit-app-region: drag; }
 #titlebar button { -webkit-app-region: no-drag; }
-#logo, #welcome svg { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
-#logo { width: 16px; height: 16px; flex: none; }
-#menubar { display: flex; flex: 1 1 0; }
-#menubar button { padding: 3px 8px; }
-#command-center { flex: 0 1 420px; min-width: 60px; height: 24px; display: flex; align-items: center; justify-content: center; gap: 6px;
-  color: var(--fg-dim); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; }
-#command-center-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#titlebar .actions { flex: 1 1 0; justify-content: flex-end; }
+#menubar { display: flex; flex: none; }
+#menubar button { padding: 3px 8px; white-space: nowrap; }
+#titlebar .actions { margin: 0; }
+#titlebar .actions button { width: 28px; }
+#titlebar #titlebar-left { margin-left: 24px; }
+#titlebar #titlebar-right { margin-left: auto; }
+#window-title { position: absolute; left: 50%; transform: translateX(-50%); max-width: 24vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+@media (max-width: 1250px) { #window-title { display: none; } }
 
 /* Layout */
 #workbench { flex: 1; display: flex; min-height: 0; }
@@ -74,6 +74,7 @@ button.primary .codicon { vertical-align: -3px; }
 #activitybar button.active { color: var(--fg); box-shadow: inset 2px 0 var(--accent); }
 #activitybar .codicon.codicon { font-size: 24px; }
 #activitybar .badge { position: absolute; right: 5px; bottom: 7px; }
+#activitybar .logo { width: 26px; height: 26px; }
 .spacer { flex: 1; }
 #sidebar { width: 270px; flex: none; min-width: 0; }
 .view { height: 100%; display: flex; flex-direction: column; }
@@ -106,16 +107,14 @@ button.primary .codicon { vertical-align: -3px; }
 .sash.vertical { width: 1px; cursor: col-resize; }
 .sash.horizontal { height: 1px; cursor: row-resize; }
 
-/* File type marks. The text is drawn by CSS, so it is not part of the name. */
-.file-icon { width: 18px; flex: none; text-align: center; font: 700 9px/18px "Segoe UI", system-ui, sans-serif; color: var(--file-color, var(--fg-dim)); }
-.file-icon::before { content: attr(data-mark); }
-body[data-base="light"] .file-icon { filter: brightness(.65) saturate(1.4); }
+/* Logos of files, folders and Zoro */
+.logo { width: 16px; height: 16px; flex: none; }
 
 /* Tabs (files and terminals) */
 #tabbar { display: flex; align-items: center; height: 35px; flex: none; background: var(--bg-side); }
 #tabs { display: flex; height: 100%; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 #run-button { flex: none; width: 28px; height: 26px; margin: 0 8px; padding: 0; color: var(--accent); display: grid; place-items: center; }
-.tab { display: flex; align-items: center; gap: 5px; padding: 0 6px 0 10px; flex: none; cursor: pointer;
+.tab { position: relative; overflow: hidden; display: flex; align-items: center; gap: 5px; padding: 0 6px 0 10px; flex: none; cursor: pointer;
   color: var(--fg-dim); border-right: 1px solid var(--border); border-top: 1px solid transparent; }
 .tab:hover { color: var(--fg); }
 .tab.active { background: var(--bg); color: var(--fg); border-top-color: var(--accent); }
@@ -134,27 +133,54 @@ body[data-base="light"] .file-icon { filter: brightness(.65) saturate(1.4); }
 #editor-area { flex: 1; position: relative; min-height: 0; overflow: hidden; }
 #editor, #diff { position: absolute; inset: 0; }
 .todo-mark { background: color-mix(in srgb, var(--warning) 28%, transparent); border-radius: 2px; }
-#welcome { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: safe center; color: var(--fg-dim); overflow: auto; padding: 12px; }
-#welcome svg { width: 72px; height: 72px; flex: none; }
-#welcome h1 { font-size: 26px; font-weight: 400; margin: 10px 0 22px; color: var(--fg); }
-#welcome h2 { font-size: 12px; font-weight: 600; margin: 0 0 4px 8px; }
-#welcome dl { display: grid; grid-template-columns: auto auto; gap: 8px 18px; margin: 0; }
-#welcome dt { text-align: right; }
+/* The welcome screen is a night scene, so it keeps its own colors in every theme. */
+#welcome { --fg: #e6f3e9; --fg-dim: #a9c2b0; --border: #ffffff26; --hover: #ffffff14; --accent: #4fd476; --accent-fg: #04140a; --gold: #e9bd4e;
+  position: absolute; inset: 0; overflow: hidden; background: #04100a; color: var(--fg-dim); }
+#welcome-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 82% 100%; }
+#welcome::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, #04100af2 0, #04100acc 300px, transparent min(640px, 100%)); }
+#welcome-content { position: relative; z-index: 2; height: 100%; width: min(460px, 100%); padding: 24px 12px 24px 44px; overflow: auto; scrollbar-width: none;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: safe center; }
+#welcome-content > * { flex: none; }
+#welcome .mark { width: 72px; height: 72px; }
+#welcome h1 { font-size: 42px; font-weight: 300; line-height: 1.1; margin: 14px 0 6px; color: var(--fg); }
+#welcome h1 b { font-weight: 700; color: var(--accent); }
+#welcome .katana { width: 250px; height: 25px; }
+#welcome .tagline { margin: 10px 0 20px; font-size: 14px; }
+.welcome-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.welcome-actions button { padding: 7px 14px; white-space: nowrap; }
+.welcome-actions button:not(.primary) { border: 1px solid var(--border); color: var(--fg); }
+.welcome-actions .codicon { vertical-align: -3px; margin-right: 3px; }
+#welcome h2 { font-size: 12px; font-weight: 600; margin: 0 0 4px; color: var(--gold); }
+#welcome dl { display: grid; grid-template-columns: auto auto; gap: 8px 22px; margin: 0; }
 #welcome dd { margin: 0; }
-#recent { margin-top: 28px; width: min(420px, 90%); }
-#recent-list button { display: flex; gap: 10px; width: 100%; padding: 4px 8px; text-align: left; white-space: nowrap; }
+#welcome-picture { position: absolute; right: 12px; bottom: 12px; z-index: 2; width: 30px; height: 30px; padding: 0; display: grid; place-items: center; color: var(--fg); background: #04100a99; }
+#welcome-picture:hover { background: #04100a; }
+#recent { margin-top: 24px; width: 100%; }
+#recent-list button { display: flex; gap: 10px; width: 100%; padding: 4px 0; text-align: left; white-space: nowrap; }
 #recent-list button span:first-child { color: var(--accent); }
 #recent-list button span:last-child { overflow: hidden; text-overflow: ellipsis; }
 kbd { font: inherit; font-size: 12px; padding: 1px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--hover); color: var(--fg); }
 
-#statusbar { display: flex; gap: 2px; height: 23px; flex: none; align-items: center; padding: 0 8px;
-  font-size: 12px; color: var(--fg-dim); border-top: 1px solid var(--border); white-space: nowrap; }
-#statusbar > * { padding: 0 7px; line-height: 22px; flex: none; }
-#statusbar > :empty:not(#status-path) { display: none; }
+#statusbar { display: flex; height: 22px; flex: none; align-items: stretch;
+  font-size: 12px; border-top: 1px solid var(--border); white-space: nowrap; }
+#statusbar > * { padding: 0 7px; line-height: 21px; flex: none; }
+#statusbar > :empty:not(.spacer) { display: none; }
+#statusbar > .spacer { flex: 1 1 0; padding: 0; }
 #statusbar button { border-radius: 0; }
-#statusbar button:hover { color: var(--fg); }
 #statusbar .codicon { font-size: 14px; vertical-align: -3px; }
-#statusbar #status-path { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+#statusbar .logo { width: 14px; height: 14px; vertical-align: -3px; }
+#statusbar #status-remote { background: var(--accent); color: var(--accent-fg); padding: 0 13px; }
+#statusbar #status-remote:hover { filter: brightness(1.1); }
+#status-folder { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+#status-sync.busy .codicon { display: inline-block; animation: turn 1.2s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+
+#notifications { position: fixed; right: 8px; bottom: 30px; z-index: 45; width: min(420px, 90vw); max-height: 50vh; overflow: auto;
+  background: var(--bg-float); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 4px 16px #0006; }
+#notifications header { display: flex; align-items: center; padding: 6px 6px 6px 12px; font-weight: 600; }
+#notifications p { padding: 8px 12px; border-top: 1px solid var(--border); overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; }
+#notifications small { color: var(--fg-dim); display: block; }
 
 #toasts { position: fixed; right: 16px; bottom: 36px; display: flex; flex-direction: column; gap: 8px; z-index: 50; max-width: 420px; }
 .toast { padding: 10px 14px; background: var(--bg-float); border: 1px solid var(--border); border-left: 3px solid var(--danger);
@@ -307,4 +333,18 @@ kbd { font: inherit; font-size: 12px; padding: 1px 6px; border: 1px solid var(--
 .pick .detail { flex: 1; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--fg-dim); }
 .pick-empty { padding: 8px 10px; color: var(--fg-dim); }
 
+/* Sword animations, see welcome.js */
+.cut { position: absolute; left: 0; right: 0; top: 50%; height: 2px; pointer-events: none; border-radius: 50%;
+  background: linear-gradient(90deg, transparent, var(--accent) 40%, var(--fg)); animation: cut .45s ease-out forwards; }
+@keyframes cut { 0% { transform: rotate(-9deg) scaleX(0); transform-origin: 0 50%; } 45% { transform: rotate(-9deg) scaleX(1); transform-origin: 0 50%; opacity: 1; }
+  100% { transform: rotate(-9deg) scaleX(1); opacity: 0; } }
+body[data-animations="on"] #welcome .katana { animation: draw .7s .15s cubic-bezier(.2, .8, .2, 1) backwards; }
+body[data-animations="on"] #welcome .mark { animation: rise .5s ease-out backwards; }
+body[data-animations="on"] #zoro-button:hover .logo { transform: rotate(-12deg) scale(1.12); }
+#zoro-button .logo { transition: transform .15s; }
+@keyframes draw { from { clip-path: inset(0 100% 0 0); transform: translateX(-24px); } to { clip-path: inset(0); } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px) rotate(-14deg); } }
+
+@media (prefers-reduced-motion: reduce) { .cut { display: none; } #welcome :is(.katana, .mark) { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #status-sync.busy .codicon { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .chat-working::after { animation: none; content: "..."; } }

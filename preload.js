@@ -66,6 +66,12 @@ contextBridge.exposeInMainWorld('zoro', {
     onDelta: on('chat:delta'),
   },
 
+  picture: {
+    exists: call('picture:exists'),
+    choose: call('picture:choose'),
+    reset: call('picture:reset'),
+  },
+
   showAbout: call('app:about'),
   getSettings: call('settings:get'),
   updateSettings: call('settings:update'),

@@ -10,15 +10,19 @@
 <body data-theme="dark" data-base="dark">
   <!-- Icons are the codicon font that comes with Monaco. -->
   <header id="titlebar">
-    <svg id="logo" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.500h10L3 12.500h10"/></svg>
+    <img class="logo" src="icons/zoro.svg" alt="">
     <nav id="menubar" aria-label="Menu"></nav>
-    <button id="command-center" data-command="quickOpen.show" title="Go to File">
-      <i class="codicon codicon-search"></i><span id="command-center-label">Zoro Code</span>
-    </button>
-    <div class="actions">
+    <div class="actions" id="titlebar-left">
       <button data-command="view.toggleSidebar" title="Toggle Sidebar" aria-label="Toggle Sidebar"><i class="codicon codicon-layout-sidebar-left"></i></button>
+      <button data-command="go.back" title="Go Back" aria-label="Go Back" disabled><i class="codicon codicon-arrow-left"></i></button>
+      <button data-command="go.forward" title="Go Forward" aria-label="Go Forward" disabled><i class="codicon codicon-arrow-right"></i></button>
+    </div>
+    <span id="window-title">Zoro Code</span>
+    <div class="actions" id="titlebar-right">
+      <button data-command="zoro.new" title="New Chat" aria-label="New Chat"><i class="codicon codicon-add"></i></button>
       <button data-command="view.togglePanel" title="Toggle Panel" aria-label="Toggle Panel"><i class="codicon codicon-layout-panel"></i></button>
-      <button data-command="zoro.toggle" title="Toggle Zoro Chat" aria-label="Toggle Zoro Chat"><i class="codicon codicon-layout-sidebar-right"></i></button>
+      <button data-command="zoro.toggle" title="Toggle Zoro Chat" aria-label="Toggle Zoro Chat"><i class="codicon codicon-comment"></i></button>
+      <button data-command="settings.open" title="Settings" aria-label="Open Settings"><i class="codicon codicon-settings-gear"></i></button>
     </div>
   </header>
 
@@ -29,7 +33,7 @@
       <button data-command="view.scm" data-view-button="scm" aria-label="Source Control"><i class="codicon codicon-source-control"></i><span class="badge" id="scm-badge" hidden></span></button>
       <button data-command="view.extensions" data-view-button="extensions" aria-label="Extensions"><i class="codicon codicon-extensions"></i></button>
       <span class="spacer"></span>
-      <button data-command="zoro.toggle" id="zoro-button" aria-label="Zoro Chat"><i class="codicon codicon-sparkle"></i></button>
+      <button data-command="zoro.toggle" id="zoro-button" aria-label="Zoro Chat"><img class="logo" src="icons/zoro.svg" alt=""></button>
       <button data-command="settings.open" aria-label="Settings"><i class="codicon codicon-settings-gear"></i></button>
     </nav>
 
@@ -118,10 +122,20 @@
         <div id="diff" hidden></div>
         <div id="settings" hidden></div>
         <div id="welcome">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.500h10L3 12.500h10"/></svg>
-          <h1>Zoro Code</h1>
-          <dl id="welcome-keys"></dl>
-          <div id="recent" hidden><h2>Recent</h2><div id="recent-list"></div></div>
+          <img id="welcome-art" alt="" draggable="false">
+          <div id="welcome-content">
+            <img class="mark" src="icons/zoro.svg" alt="">
+            <h1>Zoro <b>Code</b></h1>
+            <img class="katana" src="art/katana.svg" alt="">
+            <p class="tagline">Three swords. One editor. No sense of direction needed.</p>
+            <div class="welcome-actions">
+              <button class="primary" data-command="file.openFolder"><i class="codicon codicon-folder-opened"></i> Set Sail: Open Folder</button>
+              <button data-command="zoro.toggle"><i class="codicon codicon-comment"></i> Toggle Zoro Chat</button>
+            </div>
+            <dl id="welcome-keys"></dl>
+            <div id="recent" hidden><h2>Recent Voyages</h2><div id="recent-list"></div></div>
+          </div>
+          <button id="welcome-picture" data-command="welcome.choosePicture" title="Use your own picture" aria-label="Choose Welcome Picture"><i class="codicon codicon-device-camera"></i></button>
         </div>
       </div>
       <div id="panel-sash" class="sash horizontal" hidden></div>
@@ -145,7 +159,7 @@
     <div id="chat-sash" class="sash vertical"></div>
     <aside id="chat" aria-label="Zoro">
       <header class="pane-header">
-        <i class="codicon codicon-sparkle"></i><h2>Zoro</h2>
+        <img class="logo" src="icons/zoro.svg" alt=""><h2>Zoro</h2>
         <div class="actions">
           <button data-command="zoro.new" title="New Chat" aria-label="New Chat"><i class="codicon codicon-add"></i></button>
           <button data-command="zoro.toggle" title="Hide Chat" aria-label="Hide Chat"><i class="codicon codicon-close"></i></button>
@@ -167,16 +181,21 @@
   </div>
 
   <footer id="statusbar">
+    <button id="status-remote" data-command="palette.show" title="Show All Commands" aria-label="Show All Commands"><i class="codicon codicon-remote"></i></button>
     <button id="status-branch" data-command="git.switchBranch" title="Switch Branch" hidden></button>
+    <button id="status-sync" data-command="git.sync" hidden></button>
+    <button id="status-folder" data-command="file.openRecent" title="Switch Folder"></button>
     <button id="status-problems" data-command="view.problems" title="Problems"></button>
-    <span id="status-path"></span>
+    <span class="spacer"></span>
     <span id="status-words"></span>
     <button id="status-position" data-command="editor.action.gotoLine" title="Go to Line"></button>
     <span id="status-indent"></span>
     <span id="status-eol"></span>
     <span id="status-language"></span>
-    <button id="status-zoro" data-command="zoro.toggle" title="Zoro Chat"><i class="codicon codicon-sparkle"></i> Zoro</button>
+    <button id="status-zoro" data-command="zoro.toggle" title="Zoro Chat"><img class="logo" src="icons/zoro.svg" alt=""> Zoro</button>
+    <button id="status-bell" data-command="view.notifications"></button>
   </footer>
+  <section id="notifications" aria-label="Notifications" hidden></section>
 
   <div id="picker" hidden>
     <div id="picker-box" role="dialog" aria-label="Quick pick">
@@ -194,6 +213,8 @@
   <!-- These share one global scope. app.js comes first and starts the app once all are loaded. -->
   <script src="settings-schema.js"></script>
   <script src="app.js"></script>
+  <script src="icons.js"></script>
+  <script src="welcome.js"></script>
   <script src="outline.js"></script>
   <script src="git.js"></script>
   <script src="search.js"></script>

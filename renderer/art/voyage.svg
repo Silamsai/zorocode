@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" id="still" viewBox="0 0 1600 1000" width="1600" height="1000" preserveAspectRatio="xMaxYMax slice">
+  <!-- Original artwork for Zoro Code: a wandering swordsman watching a ship at night.
+       Loading voyage.svg#still shows it without motion. -->
+  <style>
+    .wave { animation: drift 14s linear infinite; }
+    .wave.b { animation-duration: 21s; animation-direction: reverse; }
+    .wave.c { animation-duration: 30s; }
+    .ship { animation: bob 6s ease-in-out infinite; transform-origin: 590px 700px; }
+    .cloud { animation: float 26s ease-in-out infinite alternate; }
+    .cloud.b { animation-duration: 38s; animation-direction: alternate-reverse; }
+    .halo { animation: glow 5s ease-in-out infinite; }
+    .scarf { animation: flutter 3.2s ease-in-out infinite; transform-origin: 1180px 418px; }
+    .cloak { animation: sway 4.6s ease-in-out infinite; transform-origin: 1190px 430px; }
+    .leaf { animation: fall 13s linear infinite; }
+    .glint { animation: glint 6s ease-in-out infinite; transform-origin: 1330px 466px; }
+    .stars :nth-child(odd) { animation: glow 3.4s ease-in-out infinite; }
+    @keyframes drift { to { transform: translateX(-400px); } }
+    @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-1.6deg); } 50% { transform: translateY(9px) rotate(1.6deg); } }
+    @keyframes float { to { transform: translateX(120px); } }
+    @keyframes glow { 50% { opacity: .45; } }
+    @keyframes flutter { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(5deg) scaleX(1.06); } }
+    @keyframes sway { 0%, 100% { transform: skewX(0); } 50% { transform: skewX(4deg); } }
+    @keyframes fall { from { transform: translate(260px, -240px) rotate(0); } to { transform: translate(-1300px, 900px) rotate(900deg); } }
+    @keyframes glint { 0%, 82%, 100% { transform: scale(0); } 90% { transform: scale(1) rotate(45deg); } }
+    svg:target * { animation: none; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#04100a"/><stop offset=".45" stop-color="#0a2d1a"/><stop offset=".72" stop-color="#1d6b3a"/>
+    </linearGradient>
+    <radialGradient id="halo"><stop offset=".35" stop-color="#d9f7b0" stop-opacity=".5"/><stop offset="1" stop-color="#58d67c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="moon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf6d4"/><stop offset="1" stop-color="#eac765"/></linearGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2c1a"/><stop offset=".5" stop-color="#030b06"/></linearGradient>
+    <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#25522f"/><stop offset=".6" stop-color="#0b2113"/></linearGradient>
+    <!-- Four equal swells, so that moving by 400 repeats exactly -->
+    <path id="swell" d="M0 0q100 -34 200 0t200 0t200 0t200 0t200 0t200 0t200 0t200 0t200 0t200 0V400H0Z"/>
+    <path id="leaf" d="M0 0q11 -13 26 -5q-8 14 -26 5Z" fill="#79e08f"/>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <g class="stars" fill="#dffbe5">
+    <circle cx="90" cy="120" r="2"/><circle cx="240" cy="230" r="1.6"/><circle cx="380" cy="80" r="2.4"/><circle cx="520" cy="190" r="1.6"/>
+    <circle cx="640" cy="70" r="2"/><circle cx="730" cy="280" r="1.8"/><circle cx="820" cy="120" r="2.4"/><circle cx="170" cy="380" r="1.8"/>
+    <circle cx="430" cy="340" r="1.6"/><circle cx="960" cy="60" r="1.8"/><circle cx="1500" cy="90" r="2.2"/><circle cx="1550" cy="290" r="1.7"/>
+  </g>
+  <circle class="halo" cx="1180" cy="400" r="460" fill="url(#halo)"/>
+  <circle cx="1180" cy="400" r="250" fill="url(#moon)"/>
+  <g fill="#d9b352" opacity=".35"><circle cx="1060" cy="310" r="34"/><circle cx="1300" cy="290" r="22"/><circle cx="1330" cy="520" r="30"/><circle cx="1010" cy="450" r="18"/></g>
+  <g class="cloud" fill="#0f4425" opacity=".8"><path d="M700 520q40 -44 100 -26q36 -58 110 -26q60 -22 92 24q70 -8 96 28Z"/></g>
+  <g class="cloud b" fill="#17592f" opacity=".75"><path d="M1230 250q40 -40 94 -20q44 -44 100 -8q60 -10 86 28Z"/><path d="M120 560q60 -50 130 -20q50 -40 110 0q60 -8 80 20Z"/></g>
+
+  <rect y="690" width="1600" height="310" fill="#0c3b21"/>
+  <path d="M1020 700h320l-40 12h-230ZM1060 722h250l-60 10h-150ZM1000 746h330l-80 10h-190Z" fill="#f0d27a" opacity=".5"/>
+  <use class="wave c" xlink:href="#swell" y="712" fill="#0e4827"/>
+  <g class="ship">
+    <path d="M470 700q30 54 70 60h120q44 -14 62 -72q-50 20 -110 20t-142 -8Z" fill="#05140b"/>
+    <path d="M476 702q70 10 130 10t112 -20" stroke="#e9bd4e" stroke-width="4" fill="none"/>
+    <path d="M540 710V510M626 712V470M722 688l64 -44" stroke="#05140b" stroke-width="8"/>
+    <path d="M500 540q44 14 82 0q18 60 0 120q-44 -14 -84 0q20 -60 2 -120Z" fill="#cfe8d0"/>
+    <path d="M574 500q56 16 106 0q22 84 0 164q-54 -16 -108 0q24 -80 2 -164Z" fill="#eef8ea"/>
+    <path d="M582 548q50 14 106 0l3 34q-54 14 -106 0Z" fill="#2fa552"/>
+    <path d="M626 470q26 -14 48 0v22q-24 -12 -48 2Z" fill="#2fa552"/>
+    <circle cx="704" cy="684" r="6" fill="#ffe08a"/><circle cx="492" cy="694" r="6" fill="#ffe08a"/>
+  </g>
+  <use class="wave b" xlink:href="#swell" x="-400" y="762" fill="#0a331c"/>
+  <use class="wave" xlink:href="#swell" y="826" fill="#072413"/>
+
+  <path d="M930 1000q24 -90 70 -118l34 -70l60 -22l30 -38l196 -8l76 40l70 10l134 80V1000Z" fill="url(#rock)"/>
+  <path d="M1034 812l60 -22l30 -38l196 -8l76 40l70 10" stroke="#57c777" stroke-width="3" fill="none" opacity=".6"/>
+
+  <!-- The swordsman, seen from behind in a travelling cloak and a woven hat -->
+  <g>
+    <path d="M1170 660l-14 92h44l14 -84ZM1226 660l16 90h44l-26 -96Z" fill="#06150c"/>
+    <path d="M1060 568L1330 466" stroke="#05120a" stroke-width="15" stroke-linecap="round"/>
+    <path d="M1266 490L1330 466" stroke="#f2f5e6" stroke-width="11" stroke-linecap="round"/>
+    <path d="M1258 474l16 36" stroke="#b98a25" stroke-width="9" stroke-linecap="round"/>
+    <g class="cloak">
+      <path d="M1152 398q50 -24 98 2q36 18 42 74l14 110q6 60 -4 112q-32 -14 -52 4q-30 -18 -58 2q-34 -16 -60 6q-40 -14 -92 14q42 -70 56 -150q8 -134 56 -174Z" fill="url(#cloth)"/>
+      <path d="M1250 400q36 18 42 74l14 110q6 60 -4 112" stroke="#8ff0a6" stroke-width="4" fill="none" opacity=".7"/>
+      <path d="M1176 440q-10 130 -50 246M1210 440q4 130 -20 254M1240 440q22 120 12 250" stroke="#04100a" stroke-width="5" fill="none" opacity=".55"/>
+    </g>
+    <g class="scarf">
+      <path d="M1180 398q-70 -22 -118 12q-50 30 -112 0q44 50 104 40q66 -8 126 -18Z" fill="#b8322f"/>
+      <path d="M1180 412q-60 8 -100 46q-36 30 -84 24q50 32 100 4q44 -28 88 -44Z" fill="#8c2223"/>
+    </g>
+    <path d="M1158 396q44 26 90 0l6 24q-50 28 -102 0Z" fill="#c93b36"/>
+    <path d="M1168 350h70v44q-36 18 -70 0Z" fill="#06150c"/>
+    <path d="M1072 372Q1150 318 1200 268Q1254 318 1334 366Q1200 404 1072 372Z" fill="#8a6a2c"/>
+    <path d="M1200 268Q1254 318 1334 366Q1270 384 1204 386Z" fill="#5c451b"/>
+    <path d="M1200 268L1126 378M1200 268L1174 385M1200 268L1228 385M1200 268L1284 378M1126 330Q1200 350 1272 326" stroke="#3b2b0e" stroke-width="3" fill="none"/>
+  </g>
+  <path class="glint" d="M1330 436l6 24l24 6l-24 6l-6 24l-6 -24l-24 -6l24 -6Z" fill="#ffffff"/>
+
+  <g>
+    <g transform="translate(1500 80)"><use class="leaf" xlink:href="#leaf"/></g>
+    <g transform="translate(1250 40)"><use class="leaf" style="animation-delay:-4s;animation-duration:16s" xlink:href="#leaf"/></g>
+    <g transform="translate(1600 300)"><use class="leaf" style="animation-delay:-7s" xlink:href="#leaf"/></g>
+    <g transform="translate(900 60)"><use class="leaf" style="animation-delay:-9s;animation-duration:18s" xlink:href="#leaf"/></g>
+    <g transform="translate(1450 420)"><use class="leaf" style="animation-delay:-2s;animation-duration:15s" xlink:href="#leaf"/></g>
+  </g>
+</svg>

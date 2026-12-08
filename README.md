@@ -1,6 +1,6 @@
 # Zoro Code
 
-A lightweight desktop code editor built with Electron, Monaco Editor and xterm.js, written in plain JavaScript. There is no bundler or compile step.
+A desktop code editor for fans of Zoro and One Piece, built with Electron, Monaco Editor and xterm.js, written in plain JavaScript. There is no bundler or compile step.
 
 ## Features
 
@@ -14,7 +14,8 @@ A lightweight desktop code editor built with Electron, Monaco Editor and xterm.j
 - Git: stage, discard, commit, pull, push, branches, recent commits and side-by-side changes
 - Zoro, a chat assistant that sees your open file or selection and can insert code at the cursor
 - Search in all files, Problems panel, breadcrumbs, quick open and command palette
-- Settings page with search, and four color themes
+- Settings page with search, and four color themes, with Zoro green as the default
+- Animated welcome scene, which you can replace with your own picture (camera button, or View > Welcome Picture), and a sword cut when you save. Both animations can be switched off in the settings
 
 ## Setup
 
@@ -79,6 +80,7 @@ On macOS use Cmd instead of Ctrl, except for switching tabs.
 | Ctrl+Shift+`              | New terminal                 |
 | Ctrl+S / Ctrl+Shift+S     | Save / save all              |
 | Ctrl+O / Ctrl+Shift+O     | Open file / open folder      |
+| Alt+Left / Alt+Right      | Go back / forward            |
 | Ctrl+W                    | Close tab                    |
 | Ctrl+Tab / Ctrl+Shift+Tab | Next / previous tab          |
 | Ctrl+= / Ctrl+- / Ctrl+0  | Larger / smaller / reset font |
@@ -158,4 +160,6 @@ The page runs sandboxed with context isolation and no Node.js access. The main p
 
 ## License
 
-Zoro Code is released under the [MIT License](LICENSE). Its dependencies are open source and keep their own licenses. The icons are Microsoft's [Codicons](https://github.com/microsoft/vscode-codicons) (CC BY 4.0), which come with Monaco Editor. Packaged builds include them in `resources/licenses`, next to Electron's and Chromium's.
+Zoro Code is an unofficial fan project, not affiliated with or endorsed by the owners of One Piece. Its logo and welcome scene are original artwork.
+
+Zoro Code is released under the [MIT License](LICENSE). Its dependencies are open source and keep their own licenses. The file and folder logos are from [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) (MIT). The other icons are Microsoft's [Codicons](https://github.com/microsoft/vscode-codicons) (CC BY 4.0), which come with Monaco Editor. Packaged builds include them in `resources/licenses`, next to Electron's and Chromium's.

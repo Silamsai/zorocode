@@ -1,24 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="512" height="512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1d4a3a"/>
-      <stop offset="1" stop-color="#0c1714"/>
-    </linearGradient>
-    <!-- One sword, pointing up and centred on 0,0. The dark outline separates crossing swords. -->
-    <g id="blade">
-      <path d="M-15 92V-150Q-13 -190 15 -212V92Z" fill="#eef5f2" stroke="#0c1714" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/>
-      <path d="M3 92V-196L15 -212V92Z" fill="#a9c4ba"/>
-    </g>
-    <g id="hilt">
-      <rect x="-14" y="104" width="28" height="104" rx="9" stroke="#0c1714" stroke-width="10" paint-order="stroke"/>
-      <path d="M-14 128L14 146M-14 152L14 170M-14 176L14 194" stroke="#0c1714" stroke-width="6" fill="none"/>
-      <rect x="-38" y="88" width="76" height="20" rx="10" fill="#e3b94f" stroke="#0c1714" stroke-width="10" paint-order="stroke"/>
-    </g>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c9a4b"/><stop offset="1" stop-color="#06200f"/></linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset=".5" stop-color="#ffffff"/><stop offset=".5" stop-color="#a9cdb4"/></linearGradient>
   </defs>
-  <rect x="16" y="16" width="480" height="480" rx="104" fill="url(#bg)"/>
-  <g transform="translate(256 258)">
-    <g transform="rotate(-48)"><use xlink:href="#blade"/><use xlink:href="#hilt" fill="#3fb984"/></g>
-    <g transform="rotate(48)"><use xlink:href="#blade"/><use xlink:href="#hilt" fill="#3fb984"/></g>
-    <g><use xlink:href="#blade"/><use xlink:href="#hilt" fill="#eef5f2"/></g>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
+  <!-- A crescent moon, and a katana between two cuts -->
+  <path d="M338 98A176 176 0 1 0 414 322A146 146 0 1 1 338 98Z" fill="#e9bd4e"/>
+  <g transform="translate(256 256) rotate(45)">
+    <path d="M-72 -150Q-92 0 -72 150Q-58 0 -72 -150Z" fill="#7df29a"/>
+    <path d="M72 -150Q92 0 72 150Q58 0 72 -150Z" fill="#7df29a"/>
+    <g stroke="#06200f" stroke-width="14" stroke-linejoin="round" paint-order="stroke">
+      <path d="M-19 96Q-25 -70 -4 -176Q2 -204 22 -226Q12 -70 19 96Z" fill="url(#steel)"/>
+      <rect x="-17" y="106" width="34" height="112" rx="9" fill="#f4fff6"/>
+      <rect x="-48" y="90" width="96" height="24" rx="12" fill="#e9bd4e"/>
+    </g>
+    <path d="M-17 134L17 154M-17 162L17 182M-17 190L17 210" stroke="#1d7a39" stroke-width="10"/>
   </g>
 </svg>

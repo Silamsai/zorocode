@@ -77,7 +77,7 @@ module.exports = {
     await page.locator('.chat-note', { hasText: 'Stopped' }).waitFor();
 
     Object.assign(claude, { reply: ['Fresh'], hang: false });
-    await page.locator('[data-command="zoro.new"]').click();
+    await page.locator('#titlebar [data-command="zoro.new"]').click();
     await page.locator('.chat-intro').waitFor();
     await ask(page, 'Again');
     await answers(page).getByText('Fresh').waitFor();

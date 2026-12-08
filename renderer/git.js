@@ -190,14 +190,22 @@ function renderGit() {
   $('scm-badge').hidden = !changed;
   $('scm-badge').textContent = changed > 99 ? '99+' : changed;
   $('status-branch').hidden = !isReady;
+  $('status-sync').hidden = !isReady;
   if (!isReady) {
     $('scm-lists').replaceChildren();
     return;
   }
 
-  const { branch, ahead, behind, staged, changes, truncated } = gitStatus;
+  const { branch, upstream, ahead, behind, staged, changes, truncated } = gitStatus;
   $('commit-message').placeholder = `Message (${formatKeys('Mod+Enter')} to commit on "${branch}")`;
-  $('status-branch').replaceChildren(icon('git-branch'), ` ${branch}${ahead || behind ? ` ${behind}↓ ${ahead}↑` : ''}`);
+  $('status-branch').replaceChildren(icon('git-branch'), ` ${branch}${changed ? '*' : ''}`);
+  const syncTitle = upstream ? `Synchronize with ${upstream}: ${behind} to pull, ${ahead} to push` : 'Publish Branch';
+  $('status-sync').replaceChildren(icon(upstream ? 'sync' : 'cloud-upload'),
+    ...(behind ? [` ${behind}`, icon('arrow-down')] : []), ...(ahead ? [` ${ahead}`, icon('arrow-up')] : []));
+  $('status-sync').title = syncTitle;
+  $('status-sync').setAttribute('aria-label', syncTitle);
+  $('status-sync').classList.toggle('busy', gitBusy && Boolean(upstream) && !ahead && !behind);
+  $('status-sync').disabled = gitBusy;
   $('scm-lists').replaceChildren(
     ...changeRows('Staged Changes', staged, true),
     ...changeRows('Changes', changes, false),
@@ -272,6 +280,22 @@ async function pickBranch() {
   })), (name) => ({ label: `Create branch "${name}"`, run: () => go(name, true) }));
 }
 
+/** Pull, then push. A branch that is only on this computer is published instead. */
+async function syncBranch() {
+  if (gitStatus.state !== 'ready') throw new Error('Open a git repository first');
+  const { branch, upstream } = gitStatus;
+  const choice = await api.ask({
+    message: upstream ? `Synchronize "${branch}" with "${upstream}"?` : `Publish the branch "${branch}"?`,
+    detail: upstream ? 'This pulls new commits and then pushes yours.' : 'This pushes your commits to the remote repository "origin".',
+    buttons: [upstream ? 'Synchronize' : 'Publish', 'Cancel'],
+  });
+  if (choice !== 0) return;
+  await runGit(async () => {
+    if (upstream) await api.git.pull();
+    await api.git.push(Boolean(upstream));
+  });
+}
+
 function setupGit() {
   $('commit-message').addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && (isMac ? event.metaKey : event.ctrlKey)) {
@@ -291,4 +315,5 @@ addCommand('git.commit', 'Git: Commit', null, commitChanges);
 addCommand('git.stageAll', 'Git: Stage All Changes', null, () => runGit(() => api.git.stage()));
 addCommand('git.pull', 'Git: Pull', null, () => runGit(() => api.git.pull()));
 addCommand('git.push', 'Git: Push', null, () => runGit(() => api.git.push(Boolean(gitStatus.upstream))));
+addCommand('git.sync', 'Git: Synchronize', null, syncBranch);
 addCommand('git.switchBranch', 'Git: Switch or Create Branch…', null, pickBranch);

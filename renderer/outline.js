@@ -163,7 +163,7 @@ function markCurrentSymbol() {
   });
 }
 
-addCommand('outline.goToSymbol', 'Go to Symbol in File…', 'Mod+Shift+.', () => {
+addCommand('outline.goToSymbol', 'Go: Symbol in File…', 'Mod+Shift+.', () => {
   if (!activeFile()) throw new Error('Open a file first');
   showPicker('Go to symbol…', symbols.map((symbol) => ({
     label: symbol.name, detail: `line ${symbol.line}`, run: () => { goTo(symbol); editor.focus(); },
@@ -197,7 +197,7 @@ const refreshTimeline = debounce(async () => {
     ...saves.map((time) => ({
       time, mark: 'save', label: 'File saved', tooltip: 'Compare this saved version with the current text',
       open: async () => openDiff({
-        key: `save:${path}:${time}`, title: `${name} (${formatTime(time)} ↔ now)`, file: path,
+        key: `save:${path}:${time}`, title: `${name} (${formatTime(time)} and now)`, file: path,
         original: await api.readHistory(path, time), modified: modelText(tab.model),
       }),
     })),

@@ -16,6 +16,11 @@ module.exports = {
     await page.keyboard.press(`${ctx.mod}+Backquote`);
     await page.locator('#terminal-tabs .tab').waitFor();
     await ctx.until(async () => (await visibleText(page)).trim().length > 0, 'a prompt');
+    ctx.assert.equal(await page.locator('#terminal-tabs .label').textContent(), '1: zoro');
+    if (isWindows) {
+      await ctx.until(async () => /Zoro\sCode\sTerminal/.test(await visibleText(page)), 'the Zoro Code banner');
+      ctx.assert.doesNotMatch(await visibleText(page), /Microsoft/);
+    }
     // Creating a file relative to the working directory proves where the shell runs.
     await run(ctx, isWindows ? 'Set-Content cwd.txt x; echo ("do"+"ne1")' : 'echo x > cwd.txt; echo do""ne1', 'done1');
     ctx.assert.ok(ctx.fs.existsSync(ctx.path.join(ctx.work, 'cwd.txt')));

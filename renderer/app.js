@@ -40,25 +40,6 @@ function makeClickable(node, run) {
   return node;
 }
 
-// File type marks: [extensions or whole names, mark, color].
-const FILE_TYPES = [
-  ['js mjs cjs', 'JS', '#e8d44d'], ['ts mts cts', 'TS', '#4f9fe0'], ['jsx tsx', '⚛', '#5fc9e8'], ['json jsonc', '{}', '#e8d44d'],
-  ['html htm', '<>', '#e8794a'], ['css scss less', '#', '#6aa6ec'], ['py', 'PY', '#6fa8dc'], ['md markdown', 'M↓', '#7fb2d9'],
-  ['java', 'JV', '#e0776a'], ['c h', 'C', '#7fa8d9'], ['cpp cc hpp', 'C+', '#7fa8d9'], ['cs', 'C#', '#9b7fd9'], ['go', 'GO', '#5fc9e8'],
-  ['rs', 'RS', '#d9a37f'], ['rb', 'RB', '#e0776a'], ['php', 'PHP', '#9b9fd9'], ['sh bash ps1 bat cmd', '>_', '#8fce6b'],
-  ['yml yaml toml ini env', '⚙', '#a99fd9'], ['svg png jpg jpeg gif ico webp', '▣', '#b48ede'], ['sql', 'DB', '#d98fb0'],
-  ['gitignore gitattributes', '◆', '#e8794a'], ['lock', '▪', '#999999'],
-];
-const fileTypes = new Map(FILE_TYPES.flatMap(([names, mark, color]) => names.split(' ').map((name) => [name, { mark, color }])));
-
-function fileIcon(path) {
-  const type = fileTypes.get(path.slice(path.lastIndexOf('.') + 1).toLowerCase()) || { mark: '≡', color: '' };
-  const node = el('span', { className: 'file-icon' });
-  node.dataset.mark = type.mark;
-  if (type.color) node.style.setProperty('--file-color', type.color);
-  return node;
-}
-
 function debounce(run, delay) {
   let timer = null;
   return (...args) => {
@@ -89,6 +70,32 @@ function showError(prefix, error) {
   const toast = el('div', { className: 'toast', textContent: `${prefix}: ${errorText(error)}` });
   $('toasts').append(toast);
   setTimeout(() => toast.remove(), 8000);
+  notifications.unshift({ text: toast.textContent, time: Date.now() });
+  notifications.length = Math.min(notifications.length, 30);
+  showBell(true);
+}
+
+// Messages stay available behind the bell after they disappear from the corner.
+const notifications = [];
+
+function showBell(hasNew) {
+  const title = hasNew ? 'New Notifications' : 'Notifications';
+  $('status-bell').replaceChildren(icon(hasNew ? 'bell-dot' : 'bell'));
+  $('status-bell').title = title;
+  $('status-bell').setAttribute('aria-label', title);
+}
+
+function toggleNotifications() {
+  const panel = $('notifications');
+  panel.hidden = !panel.hidden;
+  if (panel.hidden) return;
+  const clear = iconButton('clear-all', 'Clear All', () => { notifications.length = 0; panel.hidden = true; });
+  panel.replaceChildren(
+    el('header', {}, notifications.length ? 'Notifications' : 'No notifications', el('div', { className: 'actions' }, ...(notifications.length ? [clear] : []))),
+    ...notifications.map(({ text, time }) => el('p', {}, text, el('small', { textContent: formatTime(time) }))),
+  );
+  $('toasts').replaceChildren();
+  showBell(false);
 }
 
 // ---------------------------------------------------------------------------
@@ -113,7 +120,10 @@ async function runCommand(id) {
 
 /** Describe a key press the way shortcuts are written in addCommand, e.g. "Mod+Shift+P". */
 function describeKeys(event) {
-  if (event.altKey) return null;
+  if (event.altKey) {
+    const isPlain = !event.ctrlKey && !event.metaKey && !event.shiftKey;
+    return isPlain ? { ArrowLeft: 'Alt+Left', ArrowRight: 'Alt+Right' }[event.key] || null : null;
+  }
   const main = { Backquote: '`', Equal: '=', Minus: '-', Digit0: '0' }[event.code] || event.key.toUpperCase();
   const shift = event.shiftKey ? 'Shift+' : '';
   if (main === 'TAB') return event.ctrlKey ? `Ctrl+${shift}Tab` : null;
@@ -189,10 +199,51 @@ async function openFile(path, target) {
       addTab(tab);
     }
   }
+  visitPaused = true; // remember the final position only
   activateTab(findTab(path));
   if (target) goTo(target);
+  visitPaused = false;
+  recordVisit();
   editor.focus();
 }
+
+// Places visited, for Go Back and Go Forward: { path, line, column }
+const visits = [];
+let visitIndex = -1;
+let visitPaused = false;
+
+function recordVisit() {
+  const position = activeFile() && !visitPaused && editor.getPosition();
+  if (!position) return;
+  const visit = { path: activeTab.path, line: position.lineNumber, column: position.column };
+  const current = visits[visitIndex];
+  if (current?.path === visit.path && Math.abs(current.line - visit.line) < 10) {
+    visits[visitIndex] = visit; // moving around nearby is not a new place
+    return;
+  }
+  visits.splice(visitIndex + 1, Infinity, visit);
+  if (visits.length > 100) visits.shift();
+  visitIndex = visits.length - 1;
+  updateVisitButtons();
+}
+
+function updateVisitButtons() {
+  document.querySelector('[data-command="go.back"]').disabled = visitIndex <= 0;
+  document.querySelector('[data-command="go.forward"]').disabled = visitIndex >= visits.length - 1;
+}
+
+async function goToVisit(step) {
+  const visit = visits[visitIndex + step];
+  if (!visit) return;
+  visitIndex += step;
+  updateVisitButtons();
+  await openFile(visit.path, visit);
+}
+
+// On macOS, Option with an arrow key moves by words.
+addCommand('go.back', 'Go: Back', isMac ? null : 'Alt+Left', () => goToVisit(-1));
+addCommand('go.forward', 'Go: Forward', isMac ? null : 'Alt+Right', () => goToVisit(1));
+addCommand('view.notifications', 'View: Notifications', null, toggleNotifications);
 
 function goTo({ line, column = 1, length = 0 }) {
   editor.setSelection(new monaco.Range(line, column, line, column + length));
@@ -283,6 +334,7 @@ function activateTab(tab) {
   updateTitle();
   updateStatus();
   markActive(tabs, tab); // after the Run button has taken its space
+  recordVisit();
   refreshDocument();
   refreshTimeline();
 }
@@ -348,6 +400,7 @@ async function writeTab(tab, isAutomatic) {
   tab.savedVersion = version; // edits made while writing stay marked as unsaved
   tab.missing = false;
   if (tabs.includes(tab)) updateTab(tab);
+  if (!isAutomatic) drawCut(tab.el);
   if (tab === activeTab) refreshTimeline();
   return true;
 }
@@ -404,6 +457,7 @@ async function syncTabsWithDisk() {
 
 /** Point open tabs at their new location after a file or folder was renamed. */
 function retargetTabs(from, to) {
+  for (const visit of visits) if (isUnder(from, visit.path)) visit.path = to + visit.path.slice(from.length);
   for (const tab of tabs.filter((t) => isUnder(from, t.path))) {
     const dirty = isDirty(tab);
     const oldModel = tab.model;
@@ -436,7 +490,6 @@ function updateStatus() {
   const tab = activeFile();
   const position = tab && editor.getPosition();
   const indent = tab?.model.getOptions();
-  $('status-path').textContent = tab ? relativePath(tab.path) : '';
   $('status-position').textContent = position ? `Ln ${position.lineNumber}, Col ${position.column}` : '';
   $('status-indent').textContent = tab ? `${indent.insertSpaces ? 'Spaces' : 'Tab size'}: ${indent.tabSize}` : '';
   $('status-eol').textContent = tab ? (tab.model.getEOL() === '\n' ? 'LF' : 'CRLF') : '';
@@ -503,13 +556,23 @@ async function showFolder(folder) {
   expanded.clear();
   $('folder-name').textContent = basename(folder);
   $('folder-name').title = folder;
-  $('command-center-label').textContent = basename(folder);
+  $('window-title').textContent = basename(folder);
+  $('status-folder').textContent = basename(folder);
   $('no-folder').hidden = true;
   $('tree').hidden = false;
   $('explorer-actions').hidden = false;
   clearSearch();
   updateStatus();
   await Promise.all([refreshTree(), refreshGit()]);
+}
+
+async function pickRecentFolder() {
+  const folders = (await api.getRecentFolders()).filter((folder) => folder !== rootPath);
+  const open = (folder) => api.openRecentFolder(folder).then(showFolder).catch((error) => showError('Cannot open the folder', error));
+  showPicker('Switch to a folder', [
+    { label: 'Open Folder…', run: () => runCommand('file.openFolder') },
+    ...folders.map((folder) => ({ label: basename(folder), detail: dirname(folder), run: () => open(folder) })),
+  ]);
 }
 
 async function fillRecent() {
@@ -558,7 +621,7 @@ async function buildRows(dir, depth) {
 function createRow(item, depth) {
   const row = el('div', { className: 'row', title: item.path },
     item.isDir ? el('i', { className: 'codicon codicon-chevron-right twisty' }) : el('span', { className: 'twisty' }),
-    ...(item.isDir ? [] : [fileIcon(item.name)]),
+    item.isDir ? folderIcon(item.name, expanded.has(item.path)) : fileIcon(item.name),
     el('span', { className: 'label', textContent: item.name }));
   row.item = item;
   row.depth = depth;
@@ -863,8 +926,10 @@ function setupExplorer() {
   tree.addEventListener('keydown', handleTreeKey);
 
   const hideMenu = () => { $('context-menu').hidden = true; };
+  const hideNotifications = () => { $('notifications').hidden = true; };
   window.addEventListener('pointerdown', (event) => { if (!event.target.closest('#context-menu')) hideMenu(); }, true);
-  window.addEventListener('keydown', (event) => { if (event.key === 'Escape') hideMenu(); }, true);
+  window.addEventListener('pointerdown', (event) => { if (!event.target.closest('#notifications, #status-bell')) hideNotifications(); }, true);
+  window.addEventListener('keydown', (event) => { if (event.key === 'Escape') { hideMenu(); hideNotifications(); } }, true);
   window.addEventListener('blur', hideMenu);
   $('context-menu').addEventListener('click', hideMenu);
 
@@ -874,6 +939,7 @@ function setupExplorer() {
 }
 
 addCommand('file.openFolder', 'File: Open Folder…', 'Mod+Shift+O', openFolder);
+addCommand('file.openRecent', 'File: Open Recent Folder…', null, pickRecentFolder);
 addCommand('explorer.newFile', 'Explorer: New File', null, () => createItem(false));
 addCommand('explorer.newFolder', 'Explorer: New Folder', null, () => createItem(true));
 addCommand('explorer.rename', 'Explorer: Rename', null, renameItem);
@@ -950,7 +1016,8 @@ async function newTerminal(scriptFile = null) {
 
   try {
     const shellName = await api.createTerminal(id, term.cols, term.rows, scriptFile);
-    terminal.el.querySelector('.label').textContent = scriptFile ? `Run: ${basename(scriptFile)}` : `${id}: ${shellName}`;
+    terminal.el.querySelector('.label').textContent = scriptFile ? `Run: ${basename(scriptFile)}` : `${id}: zoro`;
+    terminal.el.title = shellName; // the real shell, shown on hover
     api.resizeTerminal(id, term.cols, term.rows); // in case it was resized while starting
   } catch (error) {
     closeTerminal(terminal);
@@ -1225,6 +1292,17 @@ for (const [title, action] of [
   ['Edit: Go to Line…', 'editor.action.gotoLine'],
   ['Edit: Format Document', 'editor.action.formatDocument'],
   ['Edit: Toggle Line Comment', 'editor.action.commentLine'],
+  ['Selection: Select All', 'editor.action.selectAll'],
+  ['Selection: Expand Selection', 'editor.action.smartSelect.expand'],
+  ['Selection: Shrink Selection', 'editor.action.smartSelect.shrink'],
+  ['Selection: Copy Line Up', 'editor.action.copyLinesUpAction'],
+  ['Selection: Copy Line Down', 'editor.action.copyLinesDownAction'],
+  ['Selection: Move Line Up', 'editor.action.moveLinesUpAction'],
+  ['Selection: Move Line Down', 'editor.action.moveLinesDownAction'],
+  ['Selection: Add Cursor Above', 'editor.action.insertCursorAbove'],
+  ['Selection: Add Cursor Below', 'editor.action.insertCursorBelow'],
+  ['Selection: Add Next Occurrence', 'editor.action.addSelectionToNextFindMatch'],
+  ['Selection: Select All Occurrences', 'editor.action.selectHighlights'],
 ]) {
   addCommand(action, title, null, () => {
     if (!activeFile()) return;
@@ -1258,17 +1336,32 @@ const editorOptions = () => ({
   guides: { bracketPairs: settings.bracketColors },
 });
 
+/** Syntax colors of the Zoro themes. The other themes use Monaco's own. */
+const syntaxRules = (colors) => Object.entries(colors).map(([token, foreground]) => ({ token, foreground }));
+const SYNTAX_RULES = {
+  dark: syntaxRules({
+    comment: '6f8a78', keyword: '5fd67f', string: 'e9c46a', 'string.key.json': '8fdcc0', 'string.value.json': 'e9c46a', number: 'f2957f',
+    regexp: 'f2957f', type: '8fdcc0', tag: '5fd67f', 'attribute.name': '8fdcc0', 'attribute.value': 'e9c46a', delimiter: 'a9bdaf',
+  }),
+  light: syntaxRules({
+    comment: '5f7566', keyword: '14742f', string: '855800', 'string.key.json': '0b6b62', 'string.value.json': '855800', number: 'b03a26',
+    regexp: 'b03a26', type: '0b6b62', tag: '14742f', 'attribute.name': '0b6b62', 'attribute.value': '855800',
+  }),
+};
+
 function applySettings(next) {
   const previous = settings;
   settings = next;
   const { base } = THEMES.find((theme) => theme.value === settings.theme);
   document.body.dataset.theme = settings.theme;
   document.body.dataset.base = base;
+  if (previous?.animations !== settings.animations) showWelcomeArt();
   monaco.editor.defineTheme('zoro', {
-    base: base === 'dark' ? 'vs-dark' : 'vs', inherit: true, rules: [],
+    base: base === 'dark' ? 'vs-dark' : 'vs', inherit: true, rules: SYNTAX_RULES[settings.theme] || [],
     colors: {
       'editor.background': color('--bg'), 'editorGutter.background': color('--bg'), 'minimap.background': color('--bg'),
       'editorStickyScroll.background': color('--bg'), 'editorStickyScrollHover.background': color('--hover'),
+      'editor.selectionBackground': `${color('--accent')}44`, 'editorLineNumber.activeForeground': color('--accent'),
       'editorCursor.foreground': color('--accent'), focusBorder: color('--accent'),
       'editorWidget.background': color('--bg-float'), 'editorWidget.border': color('--border'), 'input.background': color('--bg-input'),
     },
@@ -1342,7 +1435,7 @@ function setupMonaco() {
   editor = monaco.editor.create($('editor'), {
     model: null, automaticLayout: true, fixedOverflowWidgets: true,
   });
-  editor.onDidChangeCursorSelection(() => { updateStatus(); markCurrentSymbol(); });
+  editor.onDidChangeCursorSelection(() => { updateStatus(); markCurrentSymbol(); recordVisit(); });
   editor.onDidBlurEditorWidget(() => { if (settings.autoSave === 'onFocusChange') saveAutomatically(); });
   todoMarks = editor.createDecorationsCollection();
   monaco.editor.onDidChangeMarkers(refreshProblems);
@@ -1382,6 +1475,7 @@ async function start() {
   setupLayout();
   fillWelcome();
   refreshProblems();
+  showBell(false);
   api.onSettingsChanged(applySettings);
   applySettings(await api.getSettings());
   await setupMenuBar();

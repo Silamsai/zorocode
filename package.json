@@ -2,7 +2,7 @@
   "name": "zoro-code",
   "productName": "Zoro Code",
   "version": "0.1.0",
-  "description": "Zoro Code - a lightweight desktop code editor",
+  "description": "Zoro Code - a desktop code editor for swordsmen and pirates at heart",
   "author": "Zoro Code contributors",
   "license": "MIT",
   "private": true,
@@ -54,6 +54,7 @@
       { "from": "node_modules/@xterm/xterm/LICENSE", "to": "licenses/xterm.txt" },
       { "from": "node_modules/@xterm/addon-fit/LICENSE", "to": "licenses/xterm-addon-fit.txt" },
       { "from": "node_modules/node-pty/LICENSE", "to": "licenses/node-pty.txt" },
+      { "from": "renderer/icons/LICENSE", "to": "licenses/material-icon-theme.txt" },
       { "from": "node_modules/@anthropic-ai/sdk/LICENSE", "to": "licenses/anthropic-sdk.txt" },
       { "from": "node_modules/dompurify/LICENSE", "to": "licenses/dompurify.txt" },
       { "from": "node_modules/marked/LICENSE.md", "to": "licenses/marked.txt" }

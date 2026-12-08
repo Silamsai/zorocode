@@ -4,8 +4,8 @@
 // Extensions view. Settings with `extension` are features that can be switched off there.
 
 const THEMES = [
-  { value: 'dark', label: 'Zoro Dark', base: 'dark', background: '#181818', foreground: '#cccccc' },
-  { value: 'light', label: 'Zoro Light', base: 'light', background: '#f8f8f8', foreground: '#3b3b3b' },
+  { value: 'dark', label: 'Zoro Dark', base: 'dark', background: '#09130d', foreground: '#d3e0d6' },
+  { value: 'light', label: 'Zoro Light', base: 'light', background: '#f3f8f3', foreground: '#26382c' },
   { value: 'forest', label: 'Forest', base: 'dark', background: '#0c1214', foreground: '#d5dedb' },
   { value: 'midnight', label: 'Midnight', base: 'dark', background: '#0f111a', foreground: '#c8d0e8' },
 ];
@@ -14,6 +14,7 @@ const options = (...values) => values.map(([value, label]) => ({ value, label })
 
 const SETTINGS = [
   { key: 'theme', group: 'Appearance', title: 'Color Theme', description: 'Colors of the whole window.', type: 'enum', default: 'dark', options: THEMES },
+  { key: 'animations', group: 'Appearance', title: 'Animations', description: 'Move the welcome scene and draw a sword cut when you save. Always off if your system asks for reduced motion.', type: 'boolean', default: true },
   { key: 'restoreFolder', group: 'Appearance', title: 'Reopen Last Folder', description: 'Open the folder you last worked in when Zoro Code starts.', type: 'boolean', default: true },
   { key: 'breadcrumbs', group: 'Appearance', title: 'Breadcrumbs', description: 'Show the file path and current symbol above the editor.', type: 'boolean', default: true },
 

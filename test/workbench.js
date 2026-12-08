@@ -68,6 +68,24 @@ module.exports = {
     await ctx.shot('4-welcome');
   },
 
+  async 'the welcome picture can be replaced and restored'(ctx) {
+    const { page } = ctx;
+    const shows = (part) => ctx.until(() => page.evaluate((text) => {
+      const art = document.getElementById('welcome-art');
+      return art.src.includes(text) && art.complete && art.naturalWidth > 0;
+    }, part), part);
+    await shows('voyage.svg');
+    await ctx.stubOpenDialog([ctx.path.join(__dirname, '..', 'build', 'icon.png')]);
+    await page.locator('#welcome-picture').click();
+    await shows('welcome-picture');
+    await palette(ctx, 'restore original picture');
+    await shows('voyage.svg');
+    ctx.assert.equal(ctx.fs.existsSync(ctx.path.join(ctx.profile, 'welcome-picture')), false);
+    await page.evaluate(() => window.zoro.updateSettings({ animations: false }));
+    await shows('voyage.svg#still');
+    await page.evaluate(() => window.zoro.updateSettings({ animations: true }));
+  },
+
   async 'applies settings edited by hand'(ctx) {
     const { page } = ctx;
     await palette(ctx, 'settings.json');

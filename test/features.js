@@ -15,6 +15,54 @@ async function openByName(ctx, name) {
 }
 
 module.exports = {
+  async 'the title bar has all menus, and every logo loads'(ctx) {
+    const { assert, page } = ctx;
+    if (process.platform !== 'darwin') {
+      assert.deepEqual(await page.locator('#menubar button').allTextContents(), ['File', 'Edit', 'Selection', 'View', 'Go', 'Run', 'Terminal', 'Help']);
+    }
+    assert.equal(await page.locator('#window-title').textContent(), 'project');
+    assert.equal(await page.locator('#status-folder').textContent(), 'project');
+    const broken = await page.evaluate(async () => {
+      const names = [...extensionIcons.values(), ...nameIcons.values(), 'file', 'zoro', ...[...folderIcons.values(), 'folder'].flatMap((f) => [f, `${f}-open`])];
+      const loads = (name) => new Promise((resolve) => { const i = logo(name); i.onload = () => resolve(true); i.onerror = () => resolve(false); });
+      const results = await Promise.all(names.map(loads));
+      return names.filter((_, i) => !results[i]);
+    });
+    assert.deepEqual(broken, []);
+  },
+
+  async 'Go Back and Go Forward move between files'(ctx) {
+    const { page } = ctx;
+    const isActive = (name) => ctx.until(async () => (await page.title()).startsWith(name), name);
+    await ctx.tab('types.ts').click();
+    await ctx.tab('data.json').click();
+    await page.locator('#titlebar [data-command="go.back"]').click();
+    await isActive('types.ts');
+    await page.locator('#titlebar [data-command="go.forward"]').click();
+    await isActive('data.json');
+    await page.locator('#titlebar [data-command="go.forward"]:disabled').waitFor();
+    if (process.platform !== 'darwin') {
+      await page.keyboard.press('Alt+ArrowLeft');
+      await isActive('types.ts');
+    }
+  },
+
+  async 'the Selection menu acts on the editor'(ctx) {
+    await ctx.tab('types.ts').click();
+    await ctx.clickMenu('Copy Line Down');
+    await ctx.until(() => ctx.page.evaluate(() => editor.getModel().getLineCount() === 3), 'the copied line');
+    await ctx.page.keyboard.press(`${ctx.mod}+z`);
+    await ctx.until(async () => !(await ctx.page.locator('.tab.dirty').count()), 'the undo');
+  },
+
+  async 'the bell keeps messages'(ctx) {
+    const { page } = ctx;
+    await page.locator('#status-bell').click();
+    await page.locator('#notifications p', { hasText: 'binary' }).waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('#notifications').waitFor({ state: 'hidden' });
+  },
+
   async 'the outline lists symbols and follows the cursor'(ctx) {
     const { assert, page, fs, path } = ctx;
     fs.writeFileSync(path.join(ctx.work, 'shapes.ts'), 'class Circle {\n  area() {\n    return 1; // TODO use the radius\n  }\n}\n\nfunction draw() {}\n');
@@ -126,6 +174,23 @@ module.exports = {
     await page.locator('#picker-input').fill('main');
     await page.keyboard.press('Enter');
     await page.locator('#status-branch', { hasText: 'main' }).waitFor();
+  },
+
+  async 'the footer publishes a branch and synchronizes it'(ctx) {
+    const { assert, page, path } = ctx;
+    const remote = path.join(ctx.work, '..', 'remote.git');
+    execFileSync('git', ['init', '--bare', '-q', remote]);
+    git(ctx, 'remote', 'add', 'origin', remote);
+    await ctx.stubMessageBox(0);
+    await page.locator('#status-sync[title="Publish Branch"]').click();
+    await page.locator('#status-sync[title^="Synchronize with origin/main"]').waitFor();
+    assert.equal(git(ctx, 'rev-parse', 'origin/main'), git(ctx, 'rev-parse', 'HEAD'));
+
+    git(ctx, 'commit', '-q', '--allow-empty', '-m', 'Ahead');
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await page.locator('#status-sync[title*="1 to push"]').click();
+    await page.locator('#status-sync[title*="0 to push"]:enabled').waitFor();
+    assert.equal(git(ctx, 'ls-remote', 'origin', 'main').split('\t')[0], git(ctx, 'rev-parse', 'HEAD'));
   },
 
   async 'git calls cannot leave the repository or pass options'({ assert, page }) {
