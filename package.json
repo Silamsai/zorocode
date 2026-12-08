@@ -11,8 +11,9 @@
     "postinstall": "node scripts/fix-pty-permissions.js",
     "start": "electron .",
     "test": "node test/smoke.js",
-    "pack": "electron-builder --dir",
-    "build": "electron-builder"
+    "icon": "electron scripts/make-icon.js",
+    "pack": "node scripts/build.js --dir",
+    "build": "node scripts/build.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
@@ -37,6 +38,7 @@
       "preload.js",
       "lib/**",
       "renderer/**",
+      "personal/{logo,welcome}.png",
       "LICENSE",
       "!node_modules/monaco-editor/{dev,esm}/**",
       "!node_modules/node-pty/{deps,src,third_party,scripts,typings}/**",

@@ -5,6 +5,9 @@ node_modules/
 dist/
 out/
 
+# Your own logo: do not publish artwork you have no rights to
+personal/
+
 # Secrets and local settings
 .env
 .env.*

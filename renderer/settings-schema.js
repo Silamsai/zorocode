@@ -4,7 +4,7 @@
 // Extensions view. Settings with `extension` are features that can be switched off there.
 
 const THEMES = [
-  { value: 'dark', label: 'Zoro Dark', base: 'dark', background: '#09130d', foreground: '#d3e0d6' },
+  { value: 'dark', label: 'Zoro Dark', base: 'dark', background: '#141414', foreground: '#d6d6d6', bar: '#15573a', barForeground: '#eef8f1' },
   { value: 'light', label: 'Zoro Light', base: 'light', background: '#f3f8f3', foreground: '#26382c' },
   { value: 'forest', label: 'Forest', base: 'dark', background: '#0c1214', foreground: '#d5dedb' },
   { value: 'midnight', label: 'Midnight', base: 'dark', background: '#0f111a', foreground: '#c8d0e8' },

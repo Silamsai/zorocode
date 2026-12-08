@@ -68,6 +68,7 @@ contextBridge.exposeInMainWorld('zoro', {
 
   picture: {
     exists: call('picture:exists'),
+    hasCutout: call('picture:hasCutout'),
     choose: call('picture:choose'),
     reset: call('picture:reset'),
   },

@@ -2,11 +2,17 @@
 
 /* --bg is the editor, --bg-side everything around it. The editor and terminal themes are built from these too. */
 body[data-theme="dark"] {
-  --bg: #0d1a12; --bg-side: #09130d; --bg-float: #14261b; --bg-input: #12231a;
-  --fg: #d3e0d6; --fg-dim: #8ca394; --border: #1d3326;
-  --hover: #15291d; --active: #1d3d29; --accent: #3fbf63; --accent-fg: #04140a;
-  --danger: #ef6f67; --warning: #e9bd4e; --added: #6fd68a; --modified: #e9c46a; --gold: #e9bd4e;
+  --bg: #1a1a1a; --bg-side: #141414; --bg-float: #212121; --bg-input: #202020;
+  --fg: #d6d6d6; --fg-dim: #8f8f8f; --border: #2a2a2a;
+  --hover: #242424; --active: #303030; --accent: #3fb873; --accent-fg: #06140c; --selection: #44546088;
+  --danger: #ef6f67; --warning: #e2b84e; --added: #73c991; --modified: #e2c08d; --gold: #e2b84e;
 }
+/* Zoro Dark is neutral, with green only in the bars at the top and bottom. The color is also in settings-schema.js. */
+body[data-theme="dark"] :is(#titlebar, #statusbar) {
+  --fg: #eef8f1; --fg-dim: #c3dccd; --hover: #ffffff1f; --active: #ffffff2e; --border: #15573a; --accent: #0d3f29; --accent-fg: #eef8f1;
+  background: #15573a; color: var(--fg);
+}
+body[data-theme="dark"] :is(#titlebar, #statusbar) :focus-visible { outline-color: var(--fg); }
 body[data-theme="light"] {
   --bg: #fcfefc; --bg-side: #f3f8f3; --bg-float: #ffffff; --bg-input: #ffffff;
   --fg: #26382c; --fg-dim: #566b5c; --border: #d3e0d5;
@@ -74,7 +80,7 @@ button.primary .codicon { vertical-align: -3px; }
 #activitybar button.active { color: var(--fg); box-shadow: inset 2px 0 var(--accent); }
 #activitybar .codicon.codicon { font-size: 24px; }
 #activitybar .badge { position: absolute; right: 5px; bottom: 7px; }
-#activitybar .logo { width: 26px; height: 26px; }
+#activitybar img.logo[src="/logo"] { width: 30px; height: 30px; }
 .spacer { flex: 1; }
 #sidebar { width: 270px; flex: none; min-width: 0; }
 .view { height: 100%; display: flex; flex-direction: column; }
@@ -109,6 +115,7 @@ button.primary .codicon { vertical-align: -3px; }
 
 /* Logos of files, folders and Zoro */
 .logo { width: 16px; height: 16px; flex: none; }
+img.logo[src="/logo"] { width: 20px; height: 20px; }
 
 /* Tabs (files and terminals) */
 #tabbar { display: flex; align-items: center; height: 35px; flex: none; background: var(--bg-side); }
@@ -139,6 +146,12 @@ button.primary .codicon { vertical-align: -3px; }
 #welcome-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 82% 100%; }
 #welcome::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(90deg, #04100af2 0, #04100acc 300px, transparent min(640px, 100%)); }
+/* With a cut-out figure, the scene is a plain dark room. */
+#welcome.cutout { --fg: #ededed; --fg-dim: #a3a3a3; --border: #ffffff24; --accent: #3fb873; background: radial-gradient(circle at 76% 52%, #3a3a3a 0, #222222 34%, #161616 68%); }
+#welcome.cutout #welcome-art { inset: auto 0 0 auto; width: min(62%, 820px); height: min(92%, 820px); object-fit: contain; object-position: 100% 100%; }
+#welcome.cutout::before { background: linear-gradient(90deg, #161616 0, #161616d9 300px, transparent min(600px, 100%)), linear-gradient(0deg, #161616 0, transparent 130px); }
+#welcome.cutout .mark { display: none; }
+#welcome.cutout #welcome-picture { background: #161616cc; }
 #welcome-content { position: relative; z-index: 2; height: 100%; width: min(460px, 100%); padding: 24px 12px 24px 44px; overflow: auto; scrollbar-width: none;
   display: flex; flex-direction: column; align-items: flex-start; justify-content: safe center; }
 #welcome-content > * { flex: none; }
@@ -169,7 +182,7 @@ kbd { font: inherit; font-size: 12px; padding: 1px 6px; border: 1px solid var(--
 #statusbar > .spacer { flex: 1 1 0; padding: 0; }
 #statusbar button { border-radius: 0; }
 #statusbar .codicon { font-size: 14px; vertical-align: -3px; }
-#statusbar .logo { width: 14px; height: 14px; vertical-align: -3px; }
+#statusbar img.logo[src="/logo"] { width: 17px; height: 17px; vertical-align: -4px; }
 #statusbar #status-remote { background: var(--accent); color: var(--accent-fg); padding: 0 13px; }
 #statusbar #status-remote:hover { filter: brightness(1.1); }
 #status-folder { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }

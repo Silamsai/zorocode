@@ -14,7 +14,7 @@ A desktop code editor for fans of Zoro and One Piece, built with Electron, Monac
 - Git: stage, discard, commit, pull, push, branches, recent commits and side-by-side changes
 - Zoro, a chat assistant that sees your open file or selection and can insert code at the cursor
 - Search in all files, Problems panel, breadcrumbs, quick open and command palette
-- Settings page with search, and four color themes, with Zoro green as the default
+- Settings page with search, and four color themes, with a neutral dark one with green bars as the default
 - Animated welcome scene, which you can replace with your own picture (camera button, or View > Welcome Picture), and a sword cut when you save. Both animations can be switched off in the settings
 
 ## Setup
@@ -157,6 +157,12 @@ The page runs sandboxed with context isolation and no Node.js access. The main p
 - Search skips the same folders, and files over 2 MB.
 - Opening another folder does not move terminals that are already running.
 - On Linux, outside changes appear when the window regains focus.
+
+## Your own logo
+
+To use your own picture as the app logo, icon and welcome picture, save it as `personal/picture.jpg` and run `npm run icon`. The crop positions at the top of `scripts/make-icon.js` may need adjusting. The app and `npm run build` then use it instead of the built-in logo.
+
+The `personal` folder is not in git. Only share builds that contain a picture if you have the rights to it; delete the folder and build again to get the built-in logo back.
 
 ## License
 

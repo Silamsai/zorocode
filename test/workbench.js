@@ -74,15 +74,17 @@ module.exports = {
       const art = document.getElementById('welcome-art');
       return art.src.includes(text) && art.complete && art.naturalWidth > 0;
     }, part), part);
-    await shows('voyage.svg');
+    const hasCutout = await page.evaluate(() => window.zoro.picture.hasCutout());
+    const original = hasCutout ? 'welcome-cutout' : 'voyage.svg';
+    await shows(original);
     await ctx.stubOpenDialog([ctx.path.join(__dirname, '..', 'build', 'icon.png')]);
     await page.locator('#welcome-picture').click();
     await shows('welcome-picture');
     await palette(ctx, 'restore original picture');
-    await shows('voyage.svg');
+    await shows(original);
     ctx.assert.equal(ctx.fs.existsSync(ctx.path.join(ctx.profile, 'welcome-picture')), false);
     await page.evaluate(() => window.zoro.updateSettings({ animations: false }));
-    await shows('voyage.svg#still');
+    await shows(hasCutout ? original : 'voyage.svg#still');
     await page.evaluate(() => window.zoro.updateSettings({ animations: true }));
   },
 

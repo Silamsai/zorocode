@@ -4,11 +4,13 @@
 // Welcome picture and sword animations
 // ---------------------------------------------------------------------------
 
-/** Show the user's own picture, or else the built-in scene. */
+/** Show the picture the user chose, or else the one from the personal folder, or else the built-in scene. */
 async function showWelcomeArt() {
   document.body.dataset.animations = settings.animations ? 'on' : 'off';
   const hasPicture = await api.picture.exists();
-  const scene = `art/voyage.svg${settings.animations ? '' : '#still'}`;
+  const hasCutout = !hasPicture && await api.picture.hasCutout();
+  const scene = hasCutout ? '/welcome-cutout' : `art/voyage.svg${settings.animations ? '' : '#still'}`;
+  $('welcome').classList.toggle('cutout', hasCutout);
   $('welcome-art').src = hasPicture ? `/welcome-picture?${Date.now()}` : scene; // a new address, or the old picture stays
 }
 

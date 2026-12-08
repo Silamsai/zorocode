@@ -1336,13 +1336,9 @@ const editorOptions = () => ({
   guides: { bracketPairs: settings.bracketColors },
 });
 
-/** Syntax colors of the Zoro themes. The other themes use Monaco's own. */
+/** Syntax colors of Zoro Light. The other themes use Monaco's own. */
 const syntaxRules = (colors) => Object.entries(colors).map(([token, foreground]) => ({ token, foreground }));
 const SYNTAX_RULES = {
-  dark: syntaxRules({
-    comment: '6f8a78', keyword: '5fd67f', string: 'e9c46a', 'string.key.json': '8fdcc0', 'string.value.json': 'e9c46a', number: 'f2957f',
-    regexp: 'f2957f', type: '8fdcc0', tag: '5fd67f', 'attribute.name': '8fdcc0', 'attribute.value': 'e9c46a', delimiter: 'a9bdaf',
-  }),
   light: syntaxRules({
     comment: '5f7566', keyword: '14742f', string: '855800', 'string.key.json': '0b6b62', 'string.value.json': '855800', number: 'b03a26',
     regexp: 'b03a26', type: '0b6b62', tag: '14742f', 'attribute.name': '0b6b62', 'attribute.value': '855800',
@@ -1361,7 +1357,7 @@ function applySettings(next) {
     colors: {
       'editor.background': color('--bg'), 'editorGutter.background': color('--bg'), 'minimap.background': color('--bg'),
       'editorStickyScroll.background': color('--bg'), 'editorStickyScrollHover.background': color('--hover'),
-      'editor.selectionBackground': `${color('--accent')}44`, 'editorLineNumber.activeForeground': color('--accent'),
+      'editor.selectionBackground': color('--selection') || `${color('--accent')}44`, 'editorLineNumber.activeForeground': color('--fg'),
       'editorCursor.foreground': color('--accent'), focusBorder: color('--accent'),
       'editorWidget.background': color('--bg-float'), 'editorWidget.border': color('--border'), 'input.background': color('--bg-input'),
     },

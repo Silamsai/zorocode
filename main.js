@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, protocol, safeStorage, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, nativeImage, nativeTheme, protocol, safeStorage, shell } = require('electron');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const os = require('node:os');
@@ -48,8 +48,27 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'zoro', privileges: { standard: true, secure: true, supportFetchAPI: true } },
 ]);
 
+/**
+ * A file from the personal folder, or else the one that comes with the app. That
+ * folder is not in git: it holds a logo for your own use, see scripts/make-icon.js.
+ */
+function personalOr(name, fallback) {
+  const file = path.join(__dirname, 'personal', name);
+  return fs.existsSync(file) ? file : path.join(__dirname, fallback);
+}
+
+const WELCOME_CUTOUT = path.join(__dirname, 'personal', 'welcome.png');
+const logoFile = () => personalOr('logo.png', 'renderer/icons/zoro.svg');
+
 async function serveAsset(request) {
   const url = new URL(request.url);
+  if (url.host === 'app' && url.pathname === '/logo') {
+    const type = logoFile().endsWith('.png') ? 'image/png' : MIME['.svg'];
+    return new Response(await fsp.readFile(logoFile()), { headers: { 'content-type': type } });
+  }
+  if (url.host === 'app' && url.pathname === '/welcome-cutout' && fs.existsSync(WELCOME_CUTOUT)) {
+    return new Response(await fsp.readFile(WELCOME_CUTOUT), { headers: { 'content-type': 'image/png' } });
+  }
   if (url.host === 'app' && url.pathname === '/welcome-picture') {
     const bytes = await fsp.readFile(inUserData('welcome-picture')).catch(() => null);
     return bytes ? new Response(bytes, { headers: { 'cache-control': 'no-store' } }) : new Response('Not found', { status: 404 });
@@ -327,7 +346,7 @@ const TITLE_BAR_HEIGHT = 35;
 
 /** Colors of the window buttons, which the system draws over our title bar. */
 const titleBarOverlay = () => ({
-  color: themeInfo().background, symbolColor: themeInfo().foreground, height: TITLE_BAR_HEIGHT - 1,
+  color: themeInfo().bar || themeInfo().background, symbolColor: themeInfo().barForeground || themeInfo().foreground, height: TITLE_BAR_HEIGHT - 1,
 });
 
 function applySettings(next) {
@@ -387,6 +406,7 @@ registerChat({ handle, send, safeStorage, getKeyFile: () => inUserData('zoro-key
 const MAX_PICTURE_BYTES = 20 * 1024 * 1024;
 
 handle('picture:exists', () => fs.existsSync(inUserData('welcome-picture')));
+handle('picture:hasCutout', () => fs.existsSync(WELCOME_CUTOUT));
 /** Returns false if the user cancelled. */
 handle('picture:choose', async () => {
   const { canceled, filePaths: [file] } = await dialog.showOpenDialog(win, {
@@ -512,6 +532,7 @@ function killTerminal(id) {
 function showAbout() {
   return dialog.showMessageBox(win, {
     type: 'info',
+    icon: logoFile().endsWith('.png') ? nativeImage.createFromBuffer(fs.readFileSync(logoFile())).resize({ width: 64, quality: 'best' }) : undefined,
     title: `About ${APP_NAME}`,
     message: APP_NAME,
     detail: [
@@ -650,7 +671,7 @@ function createWindow() {
     minHeight: 400,
     show: false,
     // Packaged builds get their icon from electron-builder.
-    icon: app.isPackaged ? undefined : path.join(__dirname, 'build', 'icon.png'),
+    icon: app.isPackaged ? undefined : personalOr(isWindows ? 'icon.ico' : 'icon.png', 'build/icon.png'),
     backgroundColor: themeInfo().background,
     titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
     ...(isMac ? {} : { titleBarOverlay: titleBarOverlay() }),
